@@ -1,0 +1,35 @@
+customHeaders:
+  - pattern: "**/*.json"
+    headers:
+      - key: "Cache-Control"
+        value: "public, max-age=60, stale-while-revalidate=30"
+  - pattern: "**/*.js"
+    headers:
+      - key: "Cache-Control"
+        value: "public, max-age=86400, stale-while-revalidate=86400"
+  - pattern: "**/*.css"
+    headers:
+      - key: "Cache-Control"
+        value: "public, max-age=86400, stale-while-revalidate=86400"
+  - pattern: "**/*.{png,jpg,jpeg,webp,svg,ico}"
+    headers:
+      - key: "Cache-Control"
+        value: "public, max-age=86400, stale-while-revalidate=86400"
+  - pattern: "**/*.html"
+    headers:
+      - key: "Cache-Control"
+        value: "public, max-age=0, must-revalidate"
+  - pattern: "**/*"
+    headers:
+      - key: "Referrer-Policy"
+        value: "strict-origin-when-cross-origin"
+      - key: "Strict-Transport-Security"
+        value: "max-age=63072000; includeSubDomains; preload"
+      - key: "Content-Security-Policy"
+        value: "default-src 'self'; script-src 'self' https://embed.lu.ma; frame-src https://luma.com https://lu.ma https://embed.lu.ma; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self';"
+      - key: "X-Content-Type-Options"
+        value: "nosniff"
+      - key: "X-Frame-Options"
+        value: "SAMEORIGIN"
+      - key: "X-Permitted-Cross-Domain-Policies"
+        value: "none"

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cúmulo — Comunidad Cloud UPDS Cochabamba</title>
+<meta name="description" content="Cúmulo es la comunidad de estudiantes de la UPDS Cochabamba que aprende cloud computing construyendo: charlas, talleres y proyectos reales.">
+<meta name="theme-color" content="#141A2E">
+<link rel="canonical" href="/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="/">
+<meta property="og:site_name" content="Cúmulo">
+<meta property="og:title" content="Cúmulo — Comunidad Cloud UPDS Cochabamba">
+<meta property="og:description" content="La nube también se construye desde Cochabamba. Charlas, talleres y proyectos para estudiantes de la UPDS.">
+<meta property="og:image" content="/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_BO">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon_32.png">
+<link rel="apple-touch-icon" href="assets/favicon_180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noche:#141A2E;--noche-2:#1A2140;--noche-3:#232B55;--tinta:#0E1226;
+  --morado:#9A5BFF;--morado-d:#6A35E8;--lavanda:#D9C7FF;--celeste:#19B8E8;
+  --niebla:#F4F2FA;--gris:#6B7186;--upds:#223B87;--sobre:#C9C3E6;--sobre-2:#9EA3BA;
+  --linea:rgba(255,255,255,.12);--linea-c:#E2DEEE;
+  --sans:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:var(--sans);
+  --ancho:1200px;--r:22px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--noche);color:#fff;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.04;letter-spacing:-.03em}
+p{margin:0}
+.wrap{width:min(100% - 48px,var(--ancho));margin-inline:auto}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+.skip{position:absolute;left:-999px;top:10px;z-index:100;background:#fff;color:var(--noche);padding:10px 16px;border-radius:10px;font-weight:700}
+.skip:focus{left:12px}
+:focus-visible{outline:3px solid var(--celeste);outline-offset:3px;border-radius:8px}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 16px/1 var(--sans);text-decoration:none;padding:17px 24px;border-radius:14px;border:1.5px solid transparent;cursor:pointer;transition:transform .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease;white-space:nowrap}
+.btn svg{width:18px;height:18px;transition:transform .18s ease}
+.btn:hover svg{transform:translateX(3px)}
+.btn:active{transform:translateY(1px)}
+.btn-blanco{background:#fff;color:var(--noche)}
+.btn-blanco:hover{background:var(--lavanda)}
+.btn-linea{border-color:rgba(255,255,255,.3);color:#fff}
+.btn-linea:hover{border-color:#fff}
+.btn-oscuro{background:var(--noche);color:#fff}
+.btn-oscuro:hover{background:var(--morado-d)}
+.btn-linea-o{border-color:#CFCAE2;color:var(--noche)}
+.btn-linea-o:hover{border-color:var(--noche)}
+
+/* cabecera */
+.cab{position:fixed;inset:0 0 auto 0;z-index:60;transition:background-color .25s ease,border-color .25s ease;border-bottom:1px solid transparent}
+.cab.solida{background:var(--noche);border-bottom-color:var(--linea)}
+.cab-in{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.marca img{height:36px;width:auto}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{text-decoration:none;color:var(--sobre);font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;transition:color .15s ease}
+.nav a:hover{color:#fff}
+.nav .btn{margin-left:10px;padding:12px 18px;font-size:15px;color:var(--noche)}
+.menu-btn{display:none;width:44px;height:44px;border:0;background:none;color:#fff;border-radius:12px;cursor:pointer}
+.menu-btn svg{width:26px;height:26px;margin:auto}
+
+/* héroe */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:max(720px,min(100svh,980px));display:flex;flex-direction:column;background:var(--cielo);transition:background .8s ease}
+.hero[data-sky="noche"]{--cielo:linear-gradient(180deg,#0A0E20 0%,#141A2E 46%,#1D2350 100%);--estrellas:1;--sk-far:#222A55;--sk-mid:#1A2046;--sk-cristo:#3D4690}
+.hero[data-sky="amanecer"]{--cielo:linear-gradient(180deg,#131938 0%,#2A2562 52%,#5A3F8E 84%,#8A5B9F 100%);--estrellas:.35;--sk-far:#30306A;--sk-mid:#232558;--sk-cristo:#5A5CA8}
+.hero[data-sky="dia"]{--cielo:linear-gradient(180deg,#13235A 0%,#1E3A7C 56%,#3B5DA6 100%);--estrellas:0;--sk-far:#2B3F80;--sk-mid:#20306A;--sk-cristo:#5568B8}
+.hero[data-sky="atardecer"]{--cielo:linear-gradient(180deg,#111533 0%,#2D2160 48%,#683A87 80%,#AE577F 100%);--estrellas:.5;--sk-far:#3A2C6E;--sk-mid:#2A2258;--sk-cristo:#6A54A8}
+.cielo{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.stars{position:absolute;inset:0 0 30% 0;width:100%;height:70%;opacity:var(--estrellas,1);transition:opacity 1s ease}
+.drift{position:absolute;left:0;animation:deriva linear infinite;will-change:transform}
+.drift.g1{color:#2A3166;opacity:.85}.drift.g2{color:#323A78;opacity:.6}.drift.g3{color:#3A2F7C;opacity:.5}
+.hero[data-sky="dia"] .drift{color:#5D74BF;opacity:.45}
+@keyframes deriva{from{transform:translateX(-30vw)}to{transform:translateX(125vw)}}
+
+.skyline{position:absolute;left:0;right:0;bottom:0;height:clamp(230px,40vh,430px);z-index:-1;overflow:hidden}
+.capa{position:absolute;left:0;bottom:0;height:100%;width:auto;max-width:none;aspect-ratio:3200/420;animation:paseo linear infinite;will-change:transform}
+.capa.far{animation-duration:300s}.capa.mid{animation-duration:190s}.capa.near{animation-duration:115s}
+@keyframes paseo{to{transform:translateX(-50%)}}
+.sk-far{fill:var(--sk-far);transition:fill .8s ease}
+.sk-snow{fill:#D3C7F4;opacity:.78}
+.sk-mid{fill:var(--sk-mid);transition:fill .8s ease}
+.sk-cristo{fill:var(--sk-cristo);transition:fill .8s ease}
+.sk-near{fill:var(--tinta)}
+.sk-clock{fill:var(--lavanda)}
+.w{fill:#EAE3FF;opacity:.78}
+.w2{fill:var(--celeste);opacity:.9}
+.tw{animation:titila 4.5s ease-in-out infinite}
+.t1{animation-delay:-1s}.t2{animation-delay:-2.1s}.t3{animation-delay:-3.2s}.t4{animation-delay:-.6s}
+@keyframes titila{0%,100%{opacity:.85}45%{opacity:.15}60%{opacity:.9}}
+
+.hero-in{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:40px;padding-top:150px;padding-bottom:clamp(250px,40vh,420px)}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--sobre)}
+.kicker .barra{display:inline-flex;gap:3px}
+.kicker .barra i{display:block;width:16px;height:4px;border-radius:2px}
+.hero h1{font-size:clamp(44px,7.2vw,104px);font-weight:800;margin:24px 0 26px;letter-spacing:-.045em;line-height:.95}
+.hero h1 .acento{display:block;color:var(--lavanda)}
+.hero .lead{font-size:clamp(17px,1.5vw,20px);color:#D3CEEC;max-width:560px}
+.hero .lead b{color:#fff;font-weight:700}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.redes{margin-top:34px;max-width:660px}
+.redes>p{font-size:15.5px;color:var(--sobre);margin-bottom:14px}
+.redes>p b{color:#fff;font-weight:700}
+.redes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.redes a{display:flex;align-items:center;gap:14px;height:100%;padding:12px 16px 12px 12px;border-radius:16px;background:#1A2140;border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;transition:border-color .18s ease,transform .18s ease}
+.redes a:hover{border-color:rgba(255,255,255,.45);transform:translateY(-2px)}
+.redes .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.redes .ic svg{width:22px;height:22px}
+.redes .wa .ic{background:#128C4A}.redes .ig .ic{background:#B5246A}.redes .lu .ic{background:#6A35E8}
+.redes .gh .ic{background:#0D1117;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.redes .li .ic{background:#0A66C2}.redes .ml .ic{background:#3B4370}
+.redes b.n{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
+.redes span.d{display:block;font-size:13.5px;color:var(--sobre);line-height:1.35;margin-top:2px}
+.btn svg.gh{transition:none}.btn:hover svg.gh{transform:none}
+
+.nube-hero{position:relative;justify-self:end;width:min(100%,520px);margin-top:20px}
+.marca-nube{position:relative;width:100%;filter:drop-shadow(0 30px 50px rgba(20,10,60,.45))}
+.marca-nube .p{transform-box:fill-box;transform-origin:50% 100%;animation:crece .9s cubic-bezier(.2,.9,.25,1.15) both}
+.marca-nube .b1{animation-delay:.25s}.marca-nube .b3{animation-delay:.38s;transform-origin:50% 50%}.marca-nube .b2{animation-delay:.5s}.marca-nube .tp{animation-delay:.66s}
+.marca-nube .dt{transform-origin:50% 50%;animation:cae 1.1s cubic-bezier(.3,1.5,.5,1) 1.25s both}
+.flota{animation:flota 9s ease-in-out 2.4s infinite}
+@keyframes crece{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes cae{0%{transform:translateY(-160px);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+.vivo{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--celeste);margin-right:8px;vertical-align:1px}
+
+/* banda UPDS */
+.upds{position:relative;background:var(--upds);color:#fff}
+.upds::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#E30421 0 33.3%,#00843E 33.3% 66.6%,#1E3B87 66.6%)}
+.upds-in{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px 40px;padding:34px 0 30px}
+.upds img{height:40px;width:auto}
+.upds p{font-size:17px;color:#E3E8FF;max-width:640px}
+.upds p b{color:#fff}
+
+/* secciones */
+.sec{padding:120px 0;position:relative}
+.sec.claro{background:var(--niebla);color:var(--noche)}
+.sec.blanco{background:#fff;color:var(--noche)}
+.sobre{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13.5px;font-weight:600;color:var(--celeste);margin-bottom:22px}
+.claro .sobre,.blanco .sobre{color:var(--morado-d)}
+.sobre::before{content:"";width:22px;height:2px;background:currentColor}
+.h2{font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-.04em}
+.claro .bajada,.blanco .bajada{color:#4B5068}
+
+/* vitrina */
+.ev-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:44px}
+.ev-ctl{display:flex;flex-wrap:wrap;gap:10px}
+.ev-ctl .btn{padding:14px 18px;font-size:15px}
+.estado{display:flex;align-items:center;gap:10px;margin:0 0 26px;font-family:var(--mono);font-size:13.5px;letter-spacing:.05em;color:#5B6079}
+.estado .vivo{margin-right:0}
+.estado.local .vivo{background:#B9B3DC;animation:none}
+.destacado{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#fff;border-radius:28px;overflow:hidden;border:1px solid var(--linea-c);box-shadow:0 1px 2px rgba(20,26,46,.05),0 24px 60px -28px rgba(20,26,46,.28)}
+.destacado .medio{position:relative;min-height:380px;background:var(--noche)}
+.destacado .medio img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.destacado .info{padding:40px 42px;display:flex;flex-direction:column;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;background:#EFEAFB;color:var(--morado-d)}
+.chip.luma{background:#E6F6FC;color:#0A7FA6}
+.chip.ejemplo{background:#FFF4D6;color:#8A5A00}
+.chip.ahora{background:#E3F8EC;color:#0B7A43}
+.destacado h3{font-size:clamp(28px,3vw,40px);font-weight:800;letter-spacing:-.03em}
+.meta{display:grid;gap:8px;color:#4B5068;font-size:16px}
+.meta span{display:flex;align-items:center;gap:10px}
+.meta svg{width:18px;height:18px;color:var(--morado-d);flex:none}
+.destacado .desc{color:#4B5068;font-size:16px}
+.cuenta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.cuenta div{background:var(--noche);color:#fff;border-radius:14px;padding:14px 8px 10px;text-align:center}
+.cuenta b{display:block;font-family:var(--mono);font-size:30px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.cuenta small{display:block;margin-top:8px;font-family:var(--mono);font-size:13px;color:var(--sobre)}
+.destacado .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:10px}
+.destacado .acc .btn{padding:15px 20px;font-size:15px}
+.dl{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);background:var(--noche);color:#fff;border-radius:30px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(20,26,46,.55)}
+.dl-info{position:relative;isolation:isolate;padding:46px 46px 42px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.dl-nube{position:absolute;z-index:-1;width:150%;right:-62%;bottom:-38%;opacity:.9;animation:flota 11s ease-in-out infinite}
+.dl-cuando{font-size:15px;font-weight:600;color:var(--celeste)}
+.dl-ahora{display:inline-flex;align-items:center;gap:8px}
+.dl-ahora::before{content:"";width:9px;height:9px;border-radius:50%;background:#2BD67B}
+.dl h3{font-size:clamp(30px,3.3vw,46px);font-weight:800;letter-spacing:-.035em;line-height:1.02;max-width:520px}
+.dl-fecha{display:flex;align-items:center;gap:18px;margin-top:4px}
+.dl-fecha b{font-size:clamp(64px,7vw,96px);font-weight:800;line-height:.82;letter-spacing:-.06em;color:var(--lavanda)}
+.dl-fecha span{font-size:17px;line-height:1.35;color:var(--sobre)}
+.dl-fecha span::first-line{color:#fff;font-weight:700;font-size:19px}
+.dl-lugar{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--sobre)}
+.dl-lugar svg{width:18px;height:18px;color:var(--celeste);flex:none}
+.dl .cuenta{max-width:440px;margin-top:4px}
+.dl .cuenta div{background:rgba(255,255,255,.06);border:1px solid var(--linea)}
+.dl-cal{align-self:flex-start;margin-top:auto;padding:14px 18px;font-size:15px}
+.dl-embed{position:relative;padding:18px 18px 16px;background:linear-gradient(180deg,var(--noche-2),#151B34);display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--linea)}
+.dl-marco{position:relative;flex:1;min-height:470px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 22px 44px -22px rgba(0,0,0,.6)}
+.dl-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
+.dl-carga{position:absolute;inset:0;display:grid;place-items:center;color:#6B7186;font-size:15px}
+.dl-abrir{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--sobre);text-decoration:none}
+.dl-abrir:hover{color:#fff}
+.dl-abrir svg{width:16px;height:16px}
+.lista-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px}
+.tarjeta-ev{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linea-c);border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s ease,box-shadow .2s ease}
+.tarjeta-ev:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px rgba(20,26,46,.35)}
+.tarjeta-ev .medio{position:relative;aspect-ratio:16/9;background:var(--noche)}
+.tarjeta-ev .medio img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tarjeta-ev .cuerpo{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tarjeta-ev h3{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.tarjeta-ev .cuando{font-family:var(--mono);font-size:13.5px;letter-spacing:.04em;color:var(--morado-d);font-weight:600}
+.tarjeta-ev .donde{font-size:15px;color:#5B6079}
+.arte-ev{position:absolute;inset:0;overflow:hidden;display:flex;align-items:flex-end;padding:20px}
+.arte-ev svg{position:absolute;width:78%;right:-14%;top:-6%;opacity:.95}
+.arte-ev.v1{background:#1A2140;color:#2E2A78}.arte-ev.v1 svg{color:#6A35E8}
+.arte-ev.v2{background:#223B87;color:#2E4FA8}.arte-ev.v2 svg{color:#3F63C6}
+.arte-ev.v3{background:#2A1E5C;color:#4A2FA0}.arte-ev.v3 svg{color:#9A5BFF}
+.arte-ev .fecha-g{position:relative;font-family:var(--mono);color:#fff;line-height:.9}
+.arte-ev .fecha-g b{display:block;font-size:64px;font-weight:600;letter-spacing:-.04em}
+.arte-ev .fecha-g span{font-size:15px;letter-spacing:.2em;color:var(--celeste)}
+.destacado .arte-ev .fecha-g b{font-size:120px}
+.pasados{margin-top:44px;border-top:1px solid var(--linea-c);padding-top:26px}
+.pasados h3{font-family:var(--mono);font-size:13.5px;color:#5B6079;font-weight:600;margin-bottom:14px}
+.pasados ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.pasados a,.pasados span.p{display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--linea-c);color:#4B5068;text-decoration:none;font-size:14.5px}
+.pasados time{font-family:var(--mono);font-size:13.5px;color:var(--morado-d)}
+.vacio{border:2px dashed #CFCAE2;border-radius:24px;padding:56px 28px;text-align:center;color:#4B5068;font-size:18px;background:#fff}
+.vacio .btn{margin-top:20px}
+
+/* qué hacemos */
+.qh{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px}
+.qh-izq{position:sticky;top:110px;align-self:start}
+.qh-izq .nota{margin-top:30px;padding:18px 20px;border-left:3px solid var(--celeste);background:var(--noche-2);border-radius:0 14px 14px 0;color:var(--sobre);font-size:16px}
+.formatos{list-style:none;margin:0;padding:0;counter-reset:f}
+.formato{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 22px;padding:34px 0;border-top:1px solid var(--linea)}
+.formato:last-child{border-bottom:1px solid var(--linea)}
+.formato .n{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--celeste);padding-top:9px}
+.formato h3{font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.03em}
+.formato p{grid-column:2;color:var(--sobre);font-size:17px;max-width:540px}
+
+/* hecho en AWS */
+.flujo{margin-top:56px;display:grid;gap:18px}
+.flujo-fila{display:flex;align-items:stretch;gap:0}
+.flujo-rot{font-family:var(--mono);font-size:13.5px;color:#5B6079;font-weight:600;margin:16px 0 4px}
+.nodo{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--linea-c);border-radius:18px;padding:18px 18px 20px;position:relative}
+.nodo.es-tu{background:var(--noche);color:#fff;border-color:var(--noche)}
+.nodo .et{font-family:var(--mono);font-size:13px;color:var(--morado-d);font-weight:600}
+.nodo.es-tu .et{color:var(--celeste)}
+.nodo b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px;line-height:1.25}
+.nodo span{display:block;font-size:13.5px;color:#5B6079;line-height:1.45}
+.nodo.es-tu span{color:var(--sobre)}
+.enlace{flex:0 0 46px;position:relative;align-self:center;height:2px;background:repeating-linear-gradient(90deg,#B9B3DC 0 6px,transparent 6px 11px)}
+.enlace i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--celeste);box-shadow:0 0 0 4px rgba(25,184,232,.18);animation:viaja 2.4s linear infinite}
+.flujo-fila.deploy .enlace i{background:var(--morado-d);box-shadow:0 0 0 4px rgba(106,53,232,.16)}
+.enlace:nth-of-type(4) i{animation-delay:-.6s}.enlace:nth-of-type(6) i{animation-delay:-1.2s}.enlace:nth-of-type(8) i{animation-delay:-1.8s}
+@keyframes viaja{from{left:-4px;opacity:0}15%{opacity:1}85%{opacity:1}to{left:calc(100% - 6px);opacity:0}}
+.aws-acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.letra-chica{margin-top:18px;font-size:13.5px;color:#6B7186;max-width:760px}
+
+/* cómo funciona */
+.como .fondo-sk{position:absolute;left:0;right:0;bottom:0;height:200px;opacity:.55;pointer-events:none}
+.como .wrap{position:relative;z-index:1}
+
+/* equipo */
+.equipo{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:44px}
+.persona{background:#fff;border:1px solid var(--linea-c);border-radius:20px;padding:26px 22px}
+.persona .av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--noche);color:#fff;font-weight:800;font-size:24px;overflow:hidden;margin-bottom:16px}
+.persona .av img{width:100%;height:100%;object-fit:cover}
+.persona h3{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.persona .rol{color:var(--morado-d);font-weight:700;font-size:15px;margin-top:2px}
+.persona .car{color:#6B7186;font-size:14px}
+
+/* preguntas */
+.faq{max-width:860px;margin-top:40px;border-top:1px solid var(--linea-c)}
+.faq details{border-bottom:1px solid var(--linea-c)}
+.faq summary{list-style:none;cursor:pointer;padding:24px 44px 24px 0;font-size:19px;font-weight:700;position:relative;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:24px;color:var(--morado-d);transition:transform .2s ease}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq p{padding:0 0 24px;color:#4B5068;font-size:16.5px;max-width:720px}
+
+/* pie */
+.pie{background:var(--tinta);padding:80px 0 120px;color:var(--sobre)}
+.pie-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:48px}
+.pie .logo{height:52px;width:auto;margin-bottom:20px}
+.pie h4{margin:4px 0 16px;color:#fff;font-family:var(--mono);font-size:13.5px;font-weight:600}
+.pie ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pie a{color:var(--sobre);text-decoration:none}
+.pie a:hover{color:#fff}
+.pie-base{margin-top:56px;padding-top:24px;border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13.5px;color:#8F94AD}
+
+/* volver arriba */
+.arriba{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:70;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:var(--noche);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 30px -10px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s ease,transform .25s ease,visibility .25s,background-color .18s ease}
+.arriba.ver{opacity:1;visibility:visible;transform:none}
+.arriba:hover{background:var(--morado-d)}
+.arriba svg{width:22px;height:22px;transition:transform .18s ease}
+.arriba:hover svg{transform:translateY(-2px)}
+
+
+/* aparición al hacer scroll */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+
+/* lluvia de ideas */
+.lluvia{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.nube-lluvia{position:absolute;top:0;left:0;color:#4C55AE;opacity:0;will-change:transform,opacity}
+.nube-lluvia svg{width:100%}
+.hero[data-sky="dia"] .nube-lluvia{color:#7A8DD0}
+.hero[data-sky="atardecer"] .nube-lluvia,.hero[data-sky="amanecer"] .nube-lluvia{color:#6A57AE}
+.gota{position:absolute;top:0;left:0;font-size:16px;font-weight:700;color:var(--lavanda);white-space:nowrap;will-change:transform,opacity}
+.gota.c{color:var(--celeste)}
+.gota.linea{width:2px;height:18px;border-radius:2px;background:linear-gradient(180deg,rgba(25,184,232,0),var(--celeste))}
+.onda{position:absolute;top:0;left:0;width:28px;height:8px;margin:-4px 0 0 -14px;border:1.5px solid rgba(25,184,232,.75);border-radius:50%}
+.pulso-valle{position:absolute;z-index:-1;top:0;left:0;width:76px;height:14px;margin:-7px 0 0 -69px;pointer-events:none;opacity:0;background:radial-gradient(circle at 91% 50%,#fff 0 2px,var(--celeste) 3px,transparent 7px),radial-gradient(ellipse at 87% 50%,rgba(25,184,232,.85),transparent 72%)}
+@media (prefers-reduced-motion:reduce){.pulso-valle{display:none}}
+.w.enciende,.w2.enciende{fill:var(--celeste);opacity:1;animation:none}
+.nube-hero{cursor:pointer}
+.h2 .acento{color:var(--morado-d)}
+.como{background:var(--noche);overflow:hidden}
+.como .h2 .acento{color:var(--lavanda)}
+.como .flujo-rot{color:var(--sobre-2)}
+.como .nodo{background:var(--noche-2);border-color:var(--linea);color:#fff}
+.como .nodo .et{color:var(--celeste)}
+.como .nodo span{color:var(--sobre)}
+.como .nodo.es-tu{background:var(--lavanda);border-color:var(--lavanda);color:var(--noche)}
+.como .nodo.es-tu .et{color:var(--morado-d)}
+.como .nodo.es-tu span{color:#3B3F5C}
+.como .enlace{background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 6px,transparent 6px 11px)}
+.como-pie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:56px;align-items:start;margin-top:64px}
+.pulso-aws{font-size:18px;color:var(--sobre);max-width:560px}
+.pulso-aws b{color:#fff}
+.como .aws-acc{margin-top:28px}
+.como .letra-chica{color:var(--sobre-2)}
+.factura{position:relative;background:#F7F5FC;color:var(--noche);border-radius:18px 18px 0 0;padding:26px 26px 24px;box-shadow:0 40px 70px -40px rgba(0,0,0,.7);transform:rotate(1.2deg)}
+.factura::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:radial-gradient(circle at 10px 0,transparent 8px,#F7F5FC 8.5px) 0 0/20px 12px repeat-x}
+.factura h3{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#5B6079;letter-spacing:0;margin-bottom:12px}
+.factura ul{list-style:none;margin:0;padding:0}
+.factura li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-top:1px dashed #CFCAE2}
+.factura li b{font-size:15.5px;font-weight:700}
+.factura li span{grid-column:1;font-size:13.5px;color:#6B7186;line-height:1.4}
+.factura li em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700}
+.factura .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;padding-top:14px;border-top:2px solid var(--noche);font-weight:800;font-size:18px}
+.factura .total strong{font-size:36px;letter-spacing:-.03em}
+.factura small{display:block;margin-top:10px;font-size:12.5px;color:#6B7186;line-height:1.45}
+
+/* responsive */
+@media (max-width:1040px){
+  .hero-in{grid-template-columns:1fr;gap:0;padding-top:120px}
+  .nube-hero{position:absolute;right:-6%;top:96px;width:min(54vw,360px);opacity:.92;z-index:-1}
+    .destacado{grid-template-columns:1fr}
+  .destacado .medio{min-height:260px}
+  .qh{grid-template-columns:1fr;gap:36px}
+  .qh-izq{position:static}
+  .flujo-fila{flex-direction:column}
+  .enlace{flex:0 0 30px;width:2px;height:auto;align-self:center;background:repeating-linear-gradient(180deg,#B9B3DC 0 6px,transparent 6px 11px)}
+  .enlace i{left:-4px;top:0;animation-name:baja}
+    .upds-in{grid-template-columns:1fr;gap:14px}
+  }
+@keyframes baja{from{top:-4px;opacity:0}15%{opacity:1}85%{opacity:1}to{top:calc(100% - 6px);opacity:0}}
+@media (max-width:860px){
+  .menu-btn{display:block}
+  .nav{position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;padding:12px 24px 24px;background:var(--noche);border-bottom:1px solid var(--linea);display:none}
+  .nav.abierta{display:flex}
+  .nav a{padding:14px 8px;font-size:17px}
+  .nav .btn{margin:10px 0 0;justify-content:center}
+      .pie-grid{grid-template-columns:1fr}
+  .sec{padding:88px 0}
+  }
+@media (max-width:560px){
+  .wrap{width:min(100% - 36px,var(--ancho))}
+  .hero h1{font-size:clamp(40px,11.5vw,56px)}
+  .acciones .btn{width:100%;justify-content:center}
+  .destacado .info{padding:28px 24px}
+  .cuenta b{font-size:24px}
+      }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .drift,.lluvia{display:none}
+  .rv{opacity:1;transform:none}
+}
+@media (max-width:1040px){.como-pie{grid-template-columns:1fr;gap:44px}.factura{transform:none;max-width:520px}.como .enlace{background:repeating-linear-gradient(180deg,rgba(255,255,255,.3) 0 6px,transparent 6px 11px)}}
+
+@media (max-width:1040px){.dl{grid-template-columns:1fr}.dl-embed{border-left:0;border-top:1px solid var(--linea)}.dl-marco{min-height:560px}.dl-nube{width:90%;right:-30%;bottom:auto;top:-10%}}
+@media (max-width:560px){.dl-info{padding:32px 24px 30px}.dl-embed{padding:12px}.dl-marco{min-height:600px}}
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "Desarrollando una Feliz Navidad con Kiro",
+  "startDate": "2026-12-17T18:00:00-04:00",
+  "endDate": "2026-12-17T20:30:00-04:00",
+  "eventStatus": "https://schema.org/EventScheduled",
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+  "location": {
+    "@type": "Place",
+    "name": "UPDS Cochabamba",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Irigoyen 1555",
+      "addressLocality": "Cochabamba",
+      "addressRegion": "CB",
+      "addressCountry": "BO"
+    }
+  },
+  "description": "Taller: crea y personaliza tu carta de Navidad digital con Kiro. Trae tu laptop."
+}
+</script>
+</head>
+<body>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="cab" id="cab">
+  <div class="wrap cab-in">
+    <a class="marca" href="#inicio" aria-label="Cúmulo, ir al inicio"><img src="assets/cumulo-logo.svg" alt="Cúmulo" width="171" height="36"></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#eventos">Eventos</a>
+      <a href="#que-hacemos">Qué hacemos</a>
+      <a href="#preguntas">Preguntas</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a class="btn btn-blanco" href="#redes" data-link="whatsapp" data-missing="#redes">Súmate</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="hero" id="inicio" data-sky="noche" aria-labelledby="titulo">
+    <div class="cielo" aria-hidden="true"><svg class="stars" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><circle cx="997" cy="349" r="1.8" fill="#fff" opacity="0.63" class="tw t0"/><circle cx="1509" cy="305" r="0.9" fill="#fff" opacity="0.63" class="tw t1"/><circle cx="395" cy="256" r="1.8" fill="#fff" opacity="0.79" class="tw t2"/><circle cx="653" cy="86" r="1.4" fill="#fff" opacity="0.83" class="tw t3"/><circle cx="222" cy="290" r="0.9" fill="#fff" opacity="0.93" class="tw t4"/><circle cx="9" cy="364" r="0.9" fill="#fff" opacity="0.52"/><circle cx="1538" cy="253" r="0.9" fill="#fff" opacity="0.93" class="tw t1"/><circle cx="315" cy="454" r="1.4" fill="#fff" opacity="0.57" class="tw t2"/><circle cx="266" cy="68" r="0.7" fill="#fff" opacity="0.84" class="tw t3"/><circle cx="938" cy="280" r="1.1" fill="#fff" opacity="0.56" class="tw t4"/><circle cx="490" cy="327" r="0.9" fill="#fff" opacity="0.77"/><circle cx="91" cy="458" r="0.7" fill="#fff" opacity="0.56"/><circle cx="647" cy="258" r="1.4" fill="#fff" opacity="0.70"/><circle cx="15" cy="22" r="0.9" fill="#fff" opacity="0.92"/><circle cx="190" cy="116" r="1.4" fill="#fff" opacity="0.56" class="tw t4"/><circle cx="840" cy="365" r="0.7" fill="#fff" opacity="0.82"/><circle cx="588" cy="139" r="1.4" fill="#fff" opacity="0.40"/><circle cx="545" cy="287" r="0.9" fill="#fff" opacity="0.90" class="tw t2"/><circle cx="872" cy="147" r="1.1" fill="#fff" opacity="0.83" class="tw t3"/><circle cx="1003" cy="339" r="1.1" fill="#fff" opacity="0.45"/><circle cx="78" cy="464" r="1.8" fill="#fff" opacity="0.37"/><circle cx="1185" cy="162" r="1.1" fill="#fff" opacity="0.60"/><circle cx="89" cy="431" r="0.7" fill="#fff" opacity="0.55"/><circle cx="331" cy="461" r="1.8" fill="#fff" opacity="0.73"/><circle cx="1261" cy="50" r="1.4" fill="#fff" opacity="0.39"/><circle cx="673" cy="66" r="1.8" fill="#fff" opacity="0.94"/><circle cx="726" cy="229" r="1.1" fill="#fff" opacity="0.52"/><circle cx="646" cy="69" r="1.4" fill="#fff" opacity="0.67"/><circle cx="287" cy="440" r="1.1" fill="#fff" opacity="0.65" class="tw t3"/><circle cx="824" cy="258" r="1.8" fill="#fff" opacity="0.82"/><circle cx="1240" cy="326" r="0.7" fill="#fff" opacity="0.57"/><circle cx="1127" cy="132" r="1.4" fill="#fff" opacity="0.94" class="tw t1"/><circle cx="1146" cy="450" r="1.1" fill="#fff" opacity="0.70"/><circle cx="19" cy="257" r="1.1" fill="#fff" opacity="0.51" class="tw t3"/><circle cx="462" cy="235" r="1.1" fill="#fff" opacity="0.74" class="tw t4"/><circle cx="1181" cy="389" r="1.1" fill="#fff" opacity="0.45"/><circle cx="1387" cy="211" r="1.1" fill="#fff" opacity="0.66"/><circle cx="847" cy="78" r="1.1" fill="#fff" opacity="0.64"/><circle cx="1106" cy="338" r="1.4" fill="#fff" opacity="0.82" class="tw t3"/><circle cx="929" cy="313" r="1.4" fill="#fff" opacity="0.68" class="tw t4"/><circle cx="1387" cy="127" r="0.7" fill="#fff" opacity="0.70" class="tw t0"/><circle cx="999" cy="85" r="0.9" fill="#fff" opacity="0.38"/><circle cx="755" cy="106" r="0.7" fill="#fff" opacity="0.42"/><circle cx="1549" cy="227" r="1.8" fill="#fff" opacity="0.63" class="tw t3"/><circle cx="608" cy="288" r="1.8" fill="#fff" opacity="0.78" class="tw t4"/><circle cx="598" cy="165" r="1.1" fill="#fff" opacity="0.87"/><circle cx="1102" cy="257" r="0.7" fill="#fff" opacity="0.53"/><circle cx="472" cy="241" r="1.8" fill="#fff" opacity="0.56" class="tw t2"/><circle cx="207" cy="192" r="1.8" fill="#fff" opacity="0.57"/><circle cx="227" cy="280" r="1.8" fill="#fff" opacity="0.47"/><circle cx="213" cy="43" r="0.7" fill="#fff" opacity="0.55"/><circle cx="1466" cy="254" r="1.1" fill="#fff" opacity="0.88"/><circle cx="601" cy="203" r="0.9" fill="#fff" opacity="0.64"/><circle cx="1133" cy="180" r="0.9" fill="#fff" opacity="0.51"/><circle cx="1570" cy="233" r="1.4" fill="#fff" opacity="0.92" class="tw t4"/><circle cx="492" cy="437" r="0.9" fill="#fff" opacity="0.42"/><circle cx="995" cy="208" r="1.1" fill="#fff" opacity="0.43" class="tw t1"/><circle cx="628" cy="226" r="1.8" fill="#fff" opacity="0.91" class="tw t2"/><circle cx="1251" cy="115" r="1.1" fill="#fff" opacity="0.78"/><circle cx="457" cy="231" r="1.4" fill="#fff" opacity="0.87"/><circle cx="1409" cy="421" r="0.7" fill="#fff" opacity="0.53"/><circle cx="854" cy="158" r="1.1" fill="#fff" opacity="0.37"/><circle cx="560" cy="320" r="1.8" fill="#fff" opacity="0.35" class="tw t2"/><circle cx="885" cy="322" r="0.7" fill="#fff" opacity="0.68"/><circle cx="23" cy="366" r="1.4" fill="#fff" opacity="0.76"/><circle cx="1525" cy="305" r="1.4" fill="#fff" opacity="0.76"/><circle cx="1151" cy="422" r="1.4" fill="#fff" opacity="0.39"/><circle cx="1338" cy="326" r="1.4" fill="#fff" opacity="0.74"/><circle cx="756" cy="146" r="0.9" fill="#fff" opacity="0.68"/><circle cx="796" cy="155" r="0.9" fill="#fff" opacity="0.67"/><circle cx="78" cy="344" r="1.1" fill="#fff" opacity="0.83"/><circle cx="1062" cy="12" r="1.4" fill="#fff" opacity="0.95"/><circle cx="1122" cy="23" r="0.7" fill="#fff" opacity="0.74" class="tw t2"/><circle cx="1524" cy="335" r="0.9" fill="#fff" opacity="0.77"/><circle cx="701" cy="86" r="0.9" fill="#fff" opacity="0.45"/><circle cx="996" cy="20" r="0.7" fill="#fff" opacity="0.80"/><circle cx="448" cy="268" r="0.7" fill="#fff" opacity="0.88"/><circle cx="215" cy="203" r="1.1" fill="#fff" opacity="0.64"/><circle cx="565" cy="308" r="0.7" fill="#fff" opacity="0.53" class="tw t3"/><circle cx="910" cy="319" r="1.1" fill="#fff" opacity="0.68"/><circle cx="993" cy="124" r="1.8" fill="#fff" opacity="0.85" class="tw t0"/><circle cx="454" cy="458" r="0.9" fill="#fff" opacity="0.62"/><circle cx="622" cy="62" r="0.7" fill="#fff" opacity="0.40"/><circle cx="1069" cy="43" r="0.7" fill="#fff" opacity="0.62"/><circle cx="624" cy="217" r="1.1" fill="#fff" opacity="0.67" class="tw t4"/><circle cx="867" cy="181" r="0.9" fill="#fff" opacity="0.61"/><circle cx="1271" cy="352" r="0.7" fill="#fff" opacity="0.75"/><circle cx="1313" cy="66" r="1.8" fill="#fff" opacity="0.85"/><circle cx="464" cy="437" r="1.1" fill="#fff" opacity="0.58"/><circle cx="1156" cy="168" r="1.1" fill="#fff" opacity="0.61"/></svg> <div class="drift g1" style="top:16%;width:210px;animation-duration:140s;animation-delay:-30s"><svg class="" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="currentColor"/></svg></div><div class="drift g2" style="top:30%;width:120px;animation-duration:95s;animation-delay:-70s"><svg class="" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="currentColor"/></svg></div><div class="drift g2" style="top:9%;width:90px;animation-duration:110s;animation-delay:-10s"><svg class="" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="currentColor"/></svg></div><div class="drift g1" style="top:42%;width:160px;animation-duration:170s;animation-delay:-120s"><svg class="" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="currentColor"/></svg></div><div class="drift g3" style="top:24%;width:70px;animation-duration:80s;animation-delay:-45s"><svg class="" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="currentColor"/></svg></div><div class="drift g3" style="top:52%;width:110px;animation-duration:130s;animation-delay:-15s"><svg class="" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="currentColor"/></svg></div></div>
+    <div class="lluvia" id="lluvia" aria-hidden="true"></div>
+    <div class="skyline" aria-hidden="true"><svg class="capa far" viewBox="0 0 3200 420" preserveAspectRatio="xMinYMax meet" focusable="false"><g><path d="M0,300 L60,270 L120,285 L190,230 L250,250 L320,180 L370,205 L430,140 L480,160 L520,95 L565,135 L610,120 L660,170 L720,150 L790,200 L860,175 L930,230 L1010,205 L1080,250 L1160,225 L1240,265 L1320,240 L1400,280 L1480,260 L1600,300 L1600,420 L0,420 Z" class="sk-far"/><path d="M320,180 L297.6,202.4 L309.1,190.2 L318.7,198.2 L327.6,191.2 L336.0,188.0 ZM430,140 L409.6,162.1 L420.8,149.4 L430.2,157.4 L438.8,150.4 L447.0,146.8 ZM520,95 L504.0,121.0 L514.2,111.0 L522.7,119.0 L530.5,112.0 L538.0,111.0 ZM610,120 L596.5,124.5 L605.0,124.8 L612.2,132.8 L618.7,125.8 L625.0,135.0 ZM720,150 L703.2,155.6 L714.1,154.8 L723.2,162.8 L731.6,155.8 L739.6,164.0 Z" class="sk-snow"/></g><g transform="translate(1600 0)"><path d="M0,300 L60,270 L120,285 L190,230 L250,250 L320,180 L370,205 L430,140 L480,160 L520,95 L565,135 L610,120 L660,170 L720,150 L790,200 L860,175 L930,230 L1010,205 L1080,250 L1160,225 L1240,265 L1320,240 L1400,280 L1480,260 L1600,300 L1600,420 L0,420 Z" class="sk-far"/><path d="M320,180 L297.6,202.4 L309.1,190.2 L318.7,198.2 L327.6,191.2 L336.0,188.0 ZM430,140 L409.6,162.1 L420.8,149.4 L430.2,157.4 L438.8,150.4 L447.0,146.8 ZM520,95 L504.0,121.0 L514.2,111.0 L522.7,119.0 L530.5,112.0 L538.0,111.0 ZM610,120 L596.5,124.5 L605.0,124.8 L612.2,132.8 L618.7,125.8 L625.0,135.0 ZM720,150 L703.2,155.6 L714.1,154.8 L723.2,162.8 L731.6,155.8 L739.6,164.0 Z" class="sk-snow"/></g></svg><svg class="capa mid" viewBox="0 0 3200 420" preserveAspectRatio="xMinYMax meet" focusable="false"><g><path d="M0,345 C120,328 220,340 320,334 S520,320 640,332 S860,318 980,328 C1060,322 1120,300 1180,272 C1240,240 1270,232 1300,232 C1335,232 1370,248 1420,276 C1480,306 1540,330 1600,345 L1600,420 L0,420 Z" class="sk-mid"/><path d="M1291,233 L1309,233 L1309,222 L1306,222 L1304.5,183 L1324,181 L1324,176 L1276,176 L1276,181 L1295.5,183 L1294,222 L1291,222 Z" class="sk-cristo"/><circle cx="1300" cy="171" r="4.4" class="sk-cristo"/></g><g transform="translate(1600 0)"><path d="M0,345 C120,328 220,340 320,334 S520,320 640,332 S860,318 980,328 C1060,322 1120,300 1180,272 C1240,240 1270,232 1300,232 C1335,232 1370,248 1420,276 C1480,306 1540,330 1600,345 L1600,420 L0,420 Z" class="sk-mid"/><path d="M1291,233 L1309,233 L1309,222 L1306,222 L1304.5,183 L1324,181 L1324,176 L1276,176 L1276,181 L1295.5,183 L1294,222 L1291,222 Z" class="sk-cristo"/><circle cx="1300" cy="171" r="4.4" class="sk-cristo"/></g></svg><svg class="capa near" viewBox="0 0 3200 420" preserveAspectRatio="xMinYMax meet" focusable="false"><g><path d="M0,331h48v41h-48ZM48,340h49v32h-49ZM97,335h26v37h-26ZM126,356h46v16h-46ZM172,353h46v19h-46ZM219,334h28v38h-28ZM250,358h26v14h-26ZM278,339h20v33h-20ZM299,352h50v20h-50ZM350,350h32v22h-32ZM385,354h23v18h-23ZM411,334h36v38h-36ZM447,343h24v29h-24ZM472,337h25v35h-25ZM497,338h50v34h-50ZM550,334h24v38h-24ZM576,339h46v33h-46ZM716,350h53v22h-53ZM770,347h40v25h-40ZM812,334h33v38h-33ZM845,338h37v34h-37ZM882,348h32v24h-32ZM915,286h45v86h-45ZM961,328h53v44h-53ZM1017,302h37v70h-37ZM1055,352h54v20h-54ZM1110,348h33v24h-33ZM1144,335h32v37h-32ZM1177,330h24v42h-24ZM1201,350h23v22h-23ZM1225,363h43v9h-43ZM1269,350h31v22h-31ZM1300,348h45v24h-45ZM1348,358h31v14h-31ZM1379,357h42v15h-42ZM1424,362h31v10h-31ZM1458,329h52v43h-52ZM1511,326h51v46h-51ZM1562,333h34v39h-34ZM600,322h108v50h-108Z M630,250h26v122h-26Z M633,232h20v18h-20Z M633,232 A10,10 0 0 1 653,232Z M642,206h2v16h-2Z M638,211h10v2h-10Z M672,322 A18,18 0 0 1 708,322Z M688,298h4v8h-4Z" class="sk-near"/><rect x="0" y="372" width="1600" height="48" class="sk-near"/><circle cx="643" cy="266" r="5" class="sk-clock"/><rect x="29" y="346" width="3" height="4" class="w"/><rect x="29" y="364" width="3" height="4" class="w w2"/><rect x="102" y="341" width="3" height="4" class="w"/><rect x="110" y="341" width="3" height="4" class="w w2"/><rect x="110" y="359" width="3" height="4" class="w"/><rect x="177" y="359" width="3" height="4" class="w"/><rect x="185" y="359" width="3" height="4" class="w"/><rect x="232" y="340" width="3" height="4" class="w"/><rect x="283" y="354" width="3" height="4" class="w"/><rect x="283" y="363" width="3" height="4" class="w"/><rect x="390" y="360" width="3" height="4" class="w"/><rect x="424" y="349" width="3" height="4" class="w"/><rect x="452" y="358" width="3" height="4" class="w"/><rect x="477" y="343" width="3" height="4" class="w"/><rect x="518" y="344" width="3" height="4" class="w"/><rect x="518" y="353" width="3" height="4" class="w"/><rect x="563" y="340" width="3" height="4" class="w"/><rect x="555" y="349" width="3" height="4" class="w"/><rect x="555" y="358" width="3" height="4" class="w w2"/><rect x="563" y="358" width="3" height="4" class="w w2"/><rect x="581" y="354" width="3" height="4" class="w tw t0"/><rect x="589" y="354" width="3" height="4" class="w"/><rect x="613" y="363" width="3" height="4" class="w"/><rect x="775" y="353" width="3" height="4" class="w"/><rect x="866" y="344" width="3" height="4" class="w w2"/><rect x="850" y="353" width="3" height="4" class="w tw t4"/><rect x="866" y="353" width="3" height="4" class="w w2"/><rect x="895" y="363" width="3" height="4" class="w"/><rect x="920" y="292" width="3" height="4" class="w"/><rect x="920" y="337" width="3" height="4" class="w"/><rect x="952" y="337" width="3" height="4" class="w tw t4"/><rect x="920" y="346" width="3" height="4" class="w tw t4"/><rect x="952" y="346" width="3" height="4" class="w w2"/><rect x="936" y="364" width="3" height="4" class="w"/><rect x="982" y="352" width="3" height="4" class="w tw t4"/><rect x="990" y="361" width="3" height="4" class="w"/><rect x="1030" y="317" width="3" height="4" class="w"/><rect x="1038" y="317" width="3" height="4" class="w"/><rect x="1030" y="326" width="3" height="4" class="w w2"/><rect x="1038" y="326" width="3" height="4" class="w"/><rect x="1030" y="353" width="3" height="4" class="w"/><rect x="1123" y="354" width="3" height="4" class="w"/><rect x="1123" y="363" width="3" height="4" class="w tw t2"/><rect x="1165" y="341" width="3" height="4" class="w"/><rect x="1182" y="336" width="3" height="4" class="w w2"/><rect x="1182" y="354" width="3" height="4" class="w"/><rect x="1206" y="356" width="3" height="4" class="w w2"/><rect x="1282" y="365" width="3" height="4" class="w tw t2"/><rect x="1337" y="354" width="3" height="4" class="w tw t2"/><rect x="1321" y="363" width="3" height="4" class="w"/><rect x="1361" y="364" width="3" height="4" class="w"/><rect x="1495" y="335" width="3" height="4" class="w"/><rect x="1479" y="344" width="3" height="4" class="w"/><rect x="1495" y="344" width="3" height="4" class="w"/><rect x="1471" y="362" width="3" height="4" class="w"/><rect x="1487" y="362" width="3" height="4" class="w tw t0"/><rect x="1524" y="332" width="3" height="4" class="w tw t0"/><rect x="1532" y="350" width="3" height="4" class="w"/><rect x="1540" y="350" width="3" height="4" class="w w2"/><rect x="1540" y="359" width="3" height="4" class="w tw t3"/><rect x="1567" y="348" width="3" height="4" class="w w2"/><rect x="1567" y="357" width="3" height="4" class="w tw t4"/></g><g transform="translate(1600 0)"><path d="M0,331h48v41h-48ZM48,340h49v32h-49ZM97,335h26v37h-26ZM126,356h46v16h-46ZM172,353h46v19h-46ZM219,334h28v38h-28ZM250,358h26v14h-26ZM278,339h20v33h-20ZM299,352h50v20h-50ZM350,350h32v22h-32ZM385,354h23v18h-23ZM411,334h36v38h-36ZM447,343h24v29h-24ZM472,337h25v35h-25ZM497,338h50v34h-50ZM550,334h24v38h-24ZM576,339h46v33h-46ZM716,350h53v22h-53ZM770,347h40v25h-40ZM812,334h33v38h-33ZM845,338h37v34h-37ZM882,348h32v24h-32ZM915,286h45v86h-45ZM961,328h53v44h-53ZM1017,302h37v70h-37ZM1055,352h54v20h-54ZM1110,348h33v24h-33ZM1144,335h32v37h-32ZM1177,330h24v42h-24ZM1201,350h23v22h-23ZM1225,363h43v9h-43ZM1269,350h31v22h-31ZM1300,348h45v24h-45ZM1348,358h31v14h-31ZM1379,357h42v15h-42ZM1424,362h31v10h-31ZM1458,329h52v43h-52ZM1511,326h51v46h-51ZM1562,333h34v39h-34ZM600,322h108v50h-108Z M630,250h26v122h-26Z M633,232h20v18h-20Z M633,232 A10,10 0 0 1 653,232Z M642,206h2v16h-2Z M638,211h10v2h-10Z M672,322 A18,18 0 0 1 708,322Z M688,298h4v8h-4Z" class="sk-near"/><rect x="0" y="372" width="1600" height="48" class="sk-near"/><circle cx="643" cy="266" r="5" class="sk-clock"/><rect x="29" y="346" width="3" height="4" class="w"/><rect x="29" y="364" width="3" height="4" class="w w2"/><rect x="102" y="341" width="3" height="4" class="w"/><rect x="110" y="341" width="3" height="4" class="w w2"/><rect x="110" y="359" width="3" height="4" class="w"/><rect x="177" y="359" width="3" height="4" class="w"/><rect x="185" y="359" width="3" height="4" class="w"/><rect x="232" y="340" width="3" height="4" class="w"/><rect x="283" y="354" width="3" height="4" class="w"/><rect x="283" y="363" width="3" height="4" class="w"/><rect x="390" y="360" width="3" height="4" class="w"/><rect x="424" y="349" width="3" height="4" class="w"/><rect x="452" y="358" width="3" height="4" class="w"/><rect x="477" y="343" width="3" height="4" class="w"/><rect x="518" y="344" width="3" height="4" class="w"/><rect x="518" y="353" width="3" height="4" class="w"/><rect x="563" y="340" width="3" height="4" class="w"/><rect x="555" y="349" width="3" height="4" class="w"/><rect x="555" y="358" width="3" height="4" class="w w2"/><rect x="563" y="358" width="3" height="4" class="w w2"/><rect x="581" y="354" width="3" height="4" class="w tw t0"/><rect x="589" y="354" width="3" height="4" class="w"/><rect x="613" y="363" width="3" height="4" class="w"/><rect x="775" y="353" width="3" height="4" class="w"/><rect x="866" y="344" width="3" height="4" class="w w2"/><rect x="850" y="353" width="3" height="4" class="w tw t4"/><rect x="866" y="353" width="3" height="4" class="w w2"/><rect x="895" y="363" width="3" height="4" class="w"/><rect x="920" y="292" width="3" height="4" class="w"/><rect x="920" y="337" width="3" height="4" class="w"/><rect x="952" y="337" width="3" height="4" class="w tw t4"/><rect x="920" y="346" width="3" height="4" class="w tw t4"/><rect x="952" y="346" width="3" height="4" class="w w2"/><rect x="936" y="364" width="3" height="4" class="w"/><rect x="982" y="352" width="3" height="4" class="w tw t4"/><rect x="990" y="361" width="3" height="4" class="w"/><rect x="1030" y="317" width="3" height="4" class="w"/><rect x="1038" y="317" width="3" height="4" class="w"/><rect x="1030" y="326" width="3" height="4" class="w w2"/><rect x="1038" y="326" width="3" height="4" class="w"/><rect x="1030" y="353" width="3" height="4" class="w"/><rect x="1123" y="354" width="3" height="4" class="w"/><rect x="1123" y="363" width="3" height="4" class="w tw t2"/><rect x="1165" y="341" width="3" height="4" class="w"/><rect x="1182" y="336" width="3" height="4" class="w w2"/><rect x="1182" y="354" width="3" height="4" class="w"/><rect x="1206" y="356" width="3" height="4" class="w w2"/><rect x="1282" y="365" width="3" height="4" class="w tw t2"/><rect x="1337" y="354" width="3" height="4" class="w tw t2"/><rect x="1321" y="363" width="3" height="4" class="w"/><rect x="1361" y="364" width="3" height="4" class="w"/><rect x="1495" y="335" width="3" height="4" class="w"/><rect x="1479" y="344" width="3" height="4" class="w"/><rect x="1495" y="344" width="3" height="4" class="w"/><rect x="1471" y="362" width="3" height="4" class="w"/><rect x="1487" y="362" width="3" height="4" class="w tw t0"/><rect x="1524" y="332" width="3" height="4" class="w tw t0"/><rect x="1532" y="350" width="3" height="4" class="w"/><rect x="1540" y="350" width="3" height="4" class="w w2"/><rect x="1540" y="359" width="3" height="4" class="w tw t3"/><rect x="1567" y="348" width="3" height="4" class="w w2"/><rect x="1567" y="357" width="3" height="4" class="w tw t4"/></g></svg></div>
+    <div class="wrap hero-in">
+      <div>
+        <p class="kicker"><span class="barra" aria-hidden="true"><i style="background:#E30421"></i><i style="background:#00843E"></i><i style="background:#3B6BFF"></i></span>Comunidad Cloud · UPDS Cochabamba</p>
+        <h1 id="titulo">La nube también se construye <span class="acento">desde Cochabamba.</span></h1>
+        <p class="lead"><b>Cúmulo</b> es la comunidad de estudiantes de la UPDS Cochabamba que aprende cloud computing construyendo: charlas, talleres y proyectos reales en AWS y otras nubes.</p>
+        <div class="acciones">
+          <a class="btn btn-blanco" href="#redes" data-link="whatsapp" data-missing="#redes">Súmate a Cúmulo <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-linea" href="#eventos">Ver próximos eventos</a>
+        </div>
+        <div class="redes" id="redes">
+          <p><b>Nuestras redes.</b> Únete para no perderte nada.</p>
+          <ul>
+            <li><a class="wa" href="#" data-link="whatsapp"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5 5.3 15A8 8 0 1 1 8.6 18.4z"/><path d="M9 10.5c.4 1.6 1.9 3.1 3.5 3.5l1.2-1.1 2 .9c-.2 1-1.1 1.7-2.2 1.6C10.8 15.2 8.8 13.2 8.6 10.5 8.5 9.4 9.2 8.5 10.2 8.3l.9 2z"/></svg></span><span><b class="n">Comunidad de WhatsApp</b><span class="d">Avisos de cada evento y el día a día</span></span></a></li>
+            <li><a class="ig" href="#" data-link="instagram"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/></svg></span><span><b class="n">Instagram</b><span class="d">Fotos, anuncios y tips · @cumulo.upds</span></span></a></li>
+            <li><a class="lu" href="#" data-link="luma"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6"/></svg></span><span><b class="n">Calendario en Luma</b><span class="d">Todos los eventos e inscripciones</span></span></a></li>
+            <li><a class="gh" href="#" data-link="github"><span class="ic"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span><span><b class="n">GitHub</b><span class="d">Nuestros proyectos y el código de esta web</span></span></a></li>
+            <li><a class="li" href="#" data-link="linkedin"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.5 1-2.5 2.3-2.5s2.2.9 2.2 2.6V16"/></svg></span><span><b class="n">LinkedIn</b><span class="d">Logros y novedades de la comunidad</span></span></a></li>
+            <li><a class="ml" href="#" data-link="correo"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><span><b class="n">Correo</b><span class="d">Para alianzas y consultas</span></span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="nube-hero" aria-hidden="true" title="Toca la nube">
+        <div class="flota"><svg class="marca-nube" viewBox="60 120 298 180" aria-hidden="true" focusable="false"><circle class="p b1" cx="110" cy="250" r="50" fill="#6A35E8"/><rect class="p b3" x="110" y="240" width="180" height="60" fill="#6A35E8"/><circle class="p b2" cx="290" cy="240" r="60" fill="#6A35E8"/><circle class="p tp" cx="200" cy="220" r="80" fill="#9A5BFF"/><circle class="p dt" cx="338" cy="140" r="20" fill="#19B8E8"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="upds" aria-label="Universidad">
+    <div class="wrap upds-in">
+      <img src="assets/upds-blanco.png" alt="UPDS — Universidad Privada Domingo Savio" width="156" height="40">
+      <p>Somos una comunidad de estudiantes de la <b>Universidad Privada Domingo Savio, sede Cochabamba</b>. Nacimos en sus aulas para aprender juntos a construir en la nube.</p>
+    </div>
+  </section>
+
+  <section class="sec claro" id="eventos" aria-labelledby="t-eventos">
+    <div class="wrap">
+      <div class="ev-cab">
+        <div class="rv">
+          <h2 class="h2" id="t-eventos">Lo que viene en Cúmulo.</h2>
+        </div>
+        <div class="ev-ctl rv d1">
+          <a class="btn btn-oscuro" href="#" data-link="luma">Ver todo en Luma <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-linea-o" href="#" data-link="calendarioIcs">Suscribirme al calendario</a>
+        </div>
+      </div>
+      <p class="estado" id="estado" hidden><span class="vivo" aria-hidden="true"></span><span id="estado-txt">Cargando eventos…</span></p>
+      <div id="vitrina" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="que-hacemos" aria-labelledby="t-qh">
+    <div class="wrap qh">
+      <div class="qh-izq rv">
+        <h2 class="h2" id="t-qh">Aprendemos la nube haciendo.</h2>
+        <p class="bajada">Nadie necesita saberlo todo para empezar. Cada actividad está pensada para que salgas con algo funcionando y con gente con quien seguir construyendo.</p>
+        <p class="nota">¿Por qué <b>Cúmulo</b>? Un cúmulo es una nube hecha de muchas partes que se juntan. Así es la comunidad: cada persona suma, y entre todos formamos algo más grande.</p>
+      </div>
+      <ol class="formatos">
+        <li class="formato rv"><span class="n">01</span><h3>Charlas</h3><p>Una charla corta, una demo en vivo y tiempo para conversar con quienes ya trabajan con la nube.</p></li>
+        <li class="formato rv"><span class="n">02</span><h3>Talleres</h3><p>Llevas tu laptop y sales con algo desplegado: una web, una API o un bot corriendo en internet.</p></li>
+        <li class="formato rv"><span class="n">03</span><h3>Grupos de estudio</h3><p>Preparamos juntos certificaciones de cloud, con material compartido, simulacros y metas claras.</p></li>
+        <li class="formato rv"><span class="n">04</span><h3>Proyectos</h3><p>Resolvemos problemas reales de la universidad y de Cochabamba, y publicamos todo el código en GitHub.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec claro" id="equipo" aria-labelledby="t-equipo">
+    <div class="wrap">
+      <h2 class="h2" id="t-equipo">Quiénes organizan.</h2>
+      <div class="equipo" id="lista-equipo"></div>
+    </div>
+  </section>
+
+  <section class="sec blanco" id="preguntas" aria-labelledby="t-faq">
+    <div class="wrap">
+      <h2 class="h2" id="t-faq">Lo que suelen preguntarnos.</h2>
+      <div class="faq">
+        <details><summary>¿Necesito saber programar?</summary><p>No. Empezamos desde lo básico y cada actividad dice para qué nivel es. Si ya programas, también hay retos y proyectos para ti.</p></details>
+        <details><summary>¿Cuánto cuesta?</summary><p>Nada. Participar en Cúmulo es gratis.</p></details>
+        <details><summary>¿Quién puede participar?</summary><p>Estudiantes de la UPDS Cochabamba de cualquier carrera. Si eres de otra universidad y te interesa, escríbenos.</p></details>
+        <details><summary>¿Qué necesito para un taller?</summary><p>Una laptop y ganas. Si hace falta crear una cuenta o instalar algo, lo avisamos antes en el grupo.</p></details>
+        <details><summary>¿Cúmulo es un grupo oficial de AWS?</summary><p>No. Cúmulo es una comunidad estudiantil independiente. Aprendemos con tecnologías de varios proveedores de nube, como AWS, pero no estamos afiliados a Amazon Web Services ni contamos con su patrocinio.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec como" id="como-funciona" aria-labelledby="t-como">
+    <svg class="fondo-sk" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g><path d="M0,300 L60,270 L120,285 L190,230 L250,250 L320,180 L370,205 L430,140 L480,160 L520,95 L565,135 L610,120 L660,170 L720,150 L790,200 L860,175 L930,230 L1010,205 L1080,250 L1160,225 L1240,265 L1320,240 L1400,280 L1480,260 L1600,290 L1600,420 L0,420 Z" fill="#1D2448"/><path d="M320,180 L297.6,202.4 L309.1,190.2 L318.7,198.2 L327.6,191.2 L336.0,188.0 ZM430,140 L409.6,162.1 L420.8,149.4 L430.2,157.4 L438.8,150.4 L447.0,146.8 ZM520,95 L504.0,121.0 L514.2,111.0 L522.7,119.0 L530.5,112.0 L538.0,111.0 ZM610,120 L596.5,124.5 L605.0,124.8 L612.2,132.8 L618.7,125.8 L625.0,135.0 ZM720,150 L703.2,155.6 L714.1,154.8 L723.2,162.8 L731.6,155.8 L739.6,164.0 Z" fill="#2C3466"/></g><g><path d="M0,345 C120,328 220,340 320,334 S520,320 640,332 S860,318 980,328 C1060,322 1120,300 1180,272 C1240,240 1270,232 1300,232 C1335,232 1370,248 1420,276 C1480,306 1540,312 1600,314 L1600,420 L0,420 Z" fill="#181E3E"/><path d="M1291,233 L1309,233 L1309,222 L1306,222 L1304.5,183 L1324,181 L1324,176 L1276,176 L1276,181 L1295.5,183 L1294,222 L1291,222 Z" fill="#2A3166"/><circle cx="1300" cy="171" r="4.4" fill="#2A3166"/></g><g><path d="M0,331h48v41h-48ZM51,348h52v24h-52ZM104,330h52v42h-52ZM157,332h26v40h-26ZM185,355h29v17h-29ZM214,332h45v40h-45ZM260,327h20v45h-20ZM280,358h23v14h-23ZM304,359h35v13h-35ZM342,332h40v40h-40ZM383,346h53v26h-53ZM438,360h51v12h-51ZM489,343h49v29h-49ZM541,344h25v28h-25ZM568,328h34v44h-34ZM716,356h21v16h-21ZM737,354h45v18h-45ZM784,356h44v16h-44ZM828,347h20v25h-20ZM849,330h23v42h-23ZM875,298h45v74h-45ZM922,310h41v62h-41ZM966,304h27v68h-27ZM993,331h23v41h-23ZM1017,302h32v70h-32ZM1052,353h44v19h-44ZM1099,347h46v25h-46ZM1145,341h37v31h-37ZM1182,352h33v20h-33ZM1215,358h22v14h-22ZM1240,354h36v18h-36ZM1278,362h44v10h-44ZM1322,364h33v8h-33ZM1357,360h43v12h-43ZM1403,359h28v13h-28ZM1432,357h39v15h-39ZM1472,348h30v24h-30ZM1505,355h50v17h-50ZM1558,354h23v18h-23ZM1581,328h22v44h-22ZM600,322h108v50h-108ZM630,250h26v122h-26ZM633,232h20v18h-20ZM633,232 A10,10 0 0 1 653,232ZM642,206h2v16h-2Z M638,211h10v2h-10ZM672,322 A18,18 0 0 1 708,322ZM688,298h4v8h-4Z" fill="#141A2E"/><rect x="0" y="372" width="1600" height="48" fill="#141A2E"/><circle cx="643" cy="266" r="5" fill="#2A3166"/></g></svg>
+    <div class="wrap">
+      <div class="rv">
+        <h2 class="h2" id="t-como">Esta página se publica desde GitHub <span class="acento">y cuesta $0.</span></h2>
+        <p class="bajada">Guardamos el código y los eventos en GitHub. AWS Amplify (Plan Basic $0) publica la web estática y el embed de Luma carga la inscripción. Es nuestro primer proyecto abierto en AWS, sin servidores ni tareas programadas.</p>
+      </div>
+      <div class="flujo">
+        <p class="flujo-rot rv">Así llega un evento a la vitrina</p>
+        <div class="flujo-fila rv d1">
+          <div class="nodo"><span class="et">Origen</span><b>Luma</b><span>Creamos el evento como siempre.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo"><span class="et">Embed</span><b>Luma (embed)</b><span>Formulario e inscripciones incrustadas en la web.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo"><span class="et">Código</span><b>GitHub</b><span>Guardamos la web y los datos de cada evento.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo"><span class="et">Hosting</span><b>AWS Amplify</b><span>Plan Basic $0: publica la web estática.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo"><span class="et">Red global</span><b>HTTPS</b><span>Entrega segura incluida en el hosting.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo es-tu"><span class="et">Destino</span><b id="destino">Tu computadora</b><span>Te inscribes sin salir de la página.</span></div>
+        </div>
+        <p class="flujo-rot rv">Así publicamos un cambio</p>
+        <div class="flujo-fila deploy rv d2">
+          <div class="nodo"><span class="et">Nosotros</span><b>git push</b><span>Guardamos el cambio en GitHub.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo"><span class="et">Automático</span><b>AWS Amplify</b><span>Detecta el push y publica la nueva versión (Plan Basic $0).</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo"><span class="et">Infraestructura</span><b>Amplify Console</b><span>Construye y despliega la web estática.</span></div><div class="enlace" aria-hidden="true"><i></i></div>
+          <div class="nodo es-tu"><span class="et">En línea</span><b>Nueva versión</b><span>Lista en minutos.</span></div>
+        </div>
+      </div>
+      <div class="como-pie">
+        <div class="rv">
+          <p class="pulso-aws" id="pulso-aws">La vitrina usa el embed de Luma y la web se sirve con AWS Amplify (Plan Basic $0); los cambios se publican automáticamente desde GitHub.</p>
+          <div class="aws-acc">
+            <a class="btn btn-blanco" href="#" data-link="github"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> Ver el código en GitHub <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-linea" href="#eventos">Aprende a hacerlo en un taller</a>
+          </div>
+          <p class="letra-chica">Cúmulo es una comunidad estudiantil independiente: no está afiliada a Amazon Web Services ni cuenta con su patrocinio.</p>
+        </div>
+        <aside class="factura rv d1" aria-label="Costo estimado del mes">
+          <h3><span>Factura estimada del mes</span><span>AWS</span></h3>
+          <ul>
+            <li><b>AWS Amplify (Plan Basic)</b><span>Hosting estático y publicación desde GitHub</span><em>$0,00</em></li>
+            <li><b>GitHub</b><span>Código y datos de los eventos en el repositorio</span><em>$0,00</em></li>
+            <li><b>Luma (embed)</b><span>Formulario e inscripciones incrustadas</span><em>$0,00</em></li>
+            <li><b>events.json</b><span>Archivo estático publicado con la web</span><em>$0,00</em></li>
+            <li><b>HTTPS</b><span>Entrega segura incluida en el hosting</span><em>$0,00</em></li>
+          </ul>
+          <p class="total"><span>Total</span><strong>$0,00</strong></p>
+          <small>Estimado para AWS Amplify Plan Basic $0 y el embed de Luma. Revisa los límites del plan antes de ampliar el uso.</small>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="wrap">
+    <div class="pie-grid">
+      <div>
+        <img class="logo" src="assets/cumulo-logo-descriptor.svg" alt="Cúmulo — Comunidad Cloud UPDS Cochabamba" width="440" height="52">
+        <p>La nube también se construye desde Cochabamba.</p>
+      </div>
+      <div>
+        <h4>Navegar</h4>
+        <ul><li><a href="#eventos">Eventos</a></li><li><a href="#que-hacemos">Qué hacemos</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#como-funciona">Cómo funciona</a></li></ul>
+      </div>
+      <div>
+        <h4>Canales</h4>
+        <ul><li><a href="#" data-link="whatsapp">WhatsApp</a></li><li><a href="#" data-link="instagram">Instagram</a></li><li><a href="#" data-link="luma">Luma</a></li><li><a href="#" data-link="github">GitHub</a></li><li><a href="#" data-link="linkedin">LinkedIn</a></li></ul>
+      </div>
+    </div>
+    <div class="pie-base">
+      <span>© <span id="anio">2026</span> Cúmulo — Comunidad Cloud UPDS Cochabamba</span>
+      <span>Comunidad estudiantil independiente. AWS es una marca de Amazon.com, Inc. o sus filiales.</span>
+    </div>
+  </div>
+</footer>
+
+<button class="arriba" id="arriba" type="button" aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

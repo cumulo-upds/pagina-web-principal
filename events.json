@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-09T00:00:00Z",
+  "events": [
+    {
+      "id": "ev-17dic-2026",
+      "title": "Desarrollando una Feliz Navidad con Kiro",
+      "start": "2026-12-17T18:00:00-04:00",
+      "end": "2026-12-17T20:30:00-04:00",
+      "location": "UPDS Cochabamba · Irigoyen 1555",
+      "description": "Taller para principiantes: instala Kiro, crea y personaliza tu carta de Navidad digital con Kiro y publícala con Amazon S3 y CloudFront.",
+      "luma": "<a href=\"https://luma.com/event/evt-WPIaDjDfVCZGl2g\">Ver en Luma</a>",
+      "resourcesUrl": "/kit/kit-cartas-navidad-17dic.zip",
+      "showcaseUrl": "/galeria/index.html"
+    }
+  ],
+  "past": []
+}

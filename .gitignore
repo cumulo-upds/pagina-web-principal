@@ -1,0 +1,33 @@
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencias y archivos generados
+node_modules/
+dist/
+build/
+*.log
+/meta.json
+/graphify-out/
+/repomix-output*
+
+# Credenciales y archivos locales
+.env
+.env.*
+.aws/
+credentials
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Kilo y materiales privados del taller
+/.kilo/
+!/AGENTS.md
+/_taller-17dic/
+/CONTEXTO_AGENTE_17DIC.md
+/contexto_maestro_del_proyecto_17_dic.md
+*.zip
