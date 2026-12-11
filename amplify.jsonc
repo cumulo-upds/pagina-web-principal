@@ -1,0 +1,8 @@
+{
+  "name": "cumulo",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build:amplify",
+    "output_directory": "dist"
+  }
+}

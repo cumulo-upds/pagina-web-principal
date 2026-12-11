@@ -3,9 +3,7 @@ frontend:
   phases:
     build:
       commands:
-        - mkdir -p dist
-        - cp index.html 404.html events.json dist/
-        - cp -R assets dist/
+        - npm run build:amplify
   artifacts:
     baseDirectory: dist
     files:

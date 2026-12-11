@@ -1,0 +1,7 @@
+{
+  "name": "cumulo",
+  "private": true,
+  "scripts": {
+    "build:amplify": "node build-static.cjs"
+  }
+}

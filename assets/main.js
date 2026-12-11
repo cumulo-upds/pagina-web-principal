@@ -36,11 +36,9 @@ window.CUMULO_CONFIG = {
       luma: `<a href="https://luma.com/event/evt-WPIaDjDfVCZGl2g" class="luma-checkout--button" data-luma-action="checkout" data-luma-event-id="evt-WPIaDjDfVCZGl2g">Inscribirse al evento</a>`,
       title: "Desarrollando una Feliz Navidad con Kiro",
       start: "2026-12-17T18:00:00-04:00",
-      end: "2026-12-17T20:30:00-04:00",
+      end: "2026-12-17T20:45:00-04:00",
       location: "UPDS Cochabamba · Irigoyen 1555",
-      description: "Taller para principiantes: instala Kiro, el IDE con IA de AWS, crea y personaliza tu carta de Navidad digital con Kiro y publícala con Amazon S3 y CloudFront. Trae tu laptop.",
-      resourcesUrl: "/kit/kit-cartas-navidad-17dic.zip",
-      showcaseUrl: "/galeria/index.html"
+       description: "Taller para principiantes: instala Kiro, el IDE con IA de AWS, crea y personaliza tu carta de Navidad digital con Kiro y publícala con Amazon S3 y CloudFront. Trae tu laptop."
     }
   ],
   eventosRespaldo: [],
@@ -74,7 +72,7 @@ window.CUMULO_CONFIG = {
   qa("[data-link]").forEach(function (a) {
     var u = L[a.getAttribute("data-link")];
     var modo = a.getAttribute("data-missing") || "ocultar";
-    if (listo(u)) { a.setAttribute("href", u); externo(a, u); return; }
+    if (listo(u)) { a.setAttribute("href", u); a.hidden = false; externo(a, u); return; }
     if (modo === "pronto") {
       a.classList.add("pendiente"); a.removeAttribute("href"); a.setAttribute("aria-disabled", "true");
       if (!q(".pronto", a)) { var t = document.createElement("span"); t.className = "pronto"; t.textContent = "Pronto"; a.appendChild(t); }
@@ -159,29 +157,33 @@ window.CUMULO_CONFIG = {
   var NUBE_DL = '<svg class="dl-nube" viewBox="60 120 298 180" aria-hidden="true"><g fill="#262C5C"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="#30367A"/><circle cx="338" cy="140" r="20" fill="#19B8E8"/></svg>';
   var ICON_PIN = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></svg>", ICON_CLOCK = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>", ICON_ARROW = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>";
 
+  function material(d, clase) {
+    return (listo(d.resourcesUrl) ? '<button type="button" class="btn ' + clase + ' recursos" disabled>Recursos</button>' : '') +
+      (listo(d.showcaseUrl) ? '<button type="button" class="btn ' + clase + ' galeria" disabled>Galería</button>' : '');
+  }
+
   function destacadoLuma(d, enCurso) {
     var src = "https://luma.com/embed/event/" + encodeURIComponent(d.lumaId) + "/simple";
     var dia = cap(fmt({ weekday: "long" }).format(d.start));
     var mesLargo = fmt({ month: "long" }).format(d.start);
     var fin = fHora.format(d.end);
     var abrir = "https://luma.com/event/" + encodeURIComponent(d.lumaId);
-    return '<article class="dl rv in">' +
+    return '<article class="dl' + (enCurso ? ' dl-vivo' : '') + '">' +
       '<div class="dl-info">' + NUBE_DL +
-        '<p class="dl-cuando">' + (enCurso ? '<span class="dl-ahora">Está pasando ahora</span>' : 'Próximo evento') + '</p>' +
         '<h3>' + esc(d.title) + '</h3>' +
+        '<p class="dl-cuando">' + (enCurso ? '<span class="ev-vivo">En vivo</span>' : 'Próximo evento') + '</p>' +
         '<div class="dl-fecha"><b>' + esc(fNum.format(d.start)) + '</b><span>' + esc(mesLargo) + '<br>' + esc(dia) + ' · ' + esc(fHora.format(d.start)) + '–' + esc(fin) + '</span></div>' +
         '<p class="dl-lugar">' + ICON_PIN + esc(d.location || "Por confirmar") + '</p>' +
+        '<a class="btn btn-blanco dl-abrir" href="' + esc(abrir) + '" target="_blank" rel="noopener">Abrir en Luma ' + ICON_ARROW + '</a>' +
         (enCurso ? "" : '<div class="cuenta" data-cuenta="' + d.start.getTime() + '" aria-label="Cuenta regresiva"><div><b data-u="d">00</b><small>días</small></div><div><b data-u="h">00</b><small>horas</small></div><div><b data-u="m">00</b><small>min</small></div><div><b data-u="s">00</b><small>seg</small></div></div>') +
-        '<div class="chips"><a class="btn btn-linea dl-cal" href="' + esc(gcal(d)) + '" target="_blank" rel="noopener">Agregar a Google Calendar</a>' +
-        '<button type="button" class="btn btn-linea recursos" disabled>Recursos</button>' +
-        '<button type="button" class="btn btn-linea galeria" disabled>Galería</button></div>' +
+        '<a class="dl-cal" href="' + esc(gcal(d)) + '" target="_blank" rel="noopener">Agregar a Google Calendar</a>' +
+        (d.resourcesUrl || d.showcaseUrl ? '<div class="chips">' + material(d, 'btn-linea') + '</div>' : '') +
         '<small>Instala Kiro e inicia sesión 24h antes desde casa.</small>' +
       '</div>' +
       '<div class="dl-embed">' +
         '<div class="dl-marco"><p class="dl-carga">Cargando la inscripción…</p>' +
           '<iframe src="' + esc(src) + '" title="Inscripción en Luma: ' + esc(d.title) + '" loading="lazy" allow="fullscreen; payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
         '</div>' +
-        '<a class="dl-abrir" href="' + esc(abrir) + '" target="_blank" rel="noopener">¿No carga? Ábrelo en Luma ' + ICON_ARROW + '</a>' +
       '</div>' +
     '</article>';
   }
@@ -208,26 +210,25 @@ window.CUMULO_CONFIG = {
     var prox = EVS.filter(function (e) { return e.end.getTime() >= ahora; });
     if (!prox.length) {
       DESTACADO = null;
-      cont.innerHTML = '<div class="vacio rv in"><p>Estamos preparando el próximo evento. Síguenos y te enteras primero.</p>' +
+      cont.innerHTML = '<div class="vacio"><p>Estamos preparando el próximo evento. Síguenos y te enteras primero.</p>' +
         '<a class="btn btn-oscuro" href="#redes">Ver nuestras redes ' + ICON_ARROW + '</a></div>';
       return;
     }
     var d = prox[0], enCurso = d.start.getTime() <= ahora;
     DESTACADO = d;
     var url = enlaceEv(d), ext = /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : "";
-    var html = (d.lumaId && CFG.lumaEmbed !== false) ? destacadoLuma(d, enCurso) : '<article class="destacado rv in"><div class="medio">' + medio(d, 0) + '</div><div class="info">' + chips(d, enCurso) +
+    var html = (d.lumaId && CFG.lumaEmbed !== false) ? destacadoLuma(d, enCurso) : '<article class="destacado"><div class="medio">' + medio(d, 0) + '</div><div class="info">' + chips(d, enCurso) +
       '<h3>' + esc(d.title) + '</h3><div class="meta"><span>' + ICON_CLOCK + esc(cuando(d)) + '</span><span>' + ICON_PIN + esc(d.location || "Por confirmar") + '</span></div>' +
       (d.description ? '<p class="desc">' + esc(d.description) + '</p>' : "") +
       (enCurso ? "" : '<div class="cuenta" data-cuenta="' + d.start.getTime() + '" aria-label="Cuenta regresiva"><div><b data-u="d">00</b><small>días</small></div><div><b data-u="h">00</b><small>horas</small></div><div><b data-u="m">00</b><small>min</small></div><div><b data-u="s">00</b><small>seg</small></div></div>') +
       '<div class="acc"><a class="btn btn-oscuro" href="' + esc(url) + '"' + ext + lumaAttr(d) + '>' + esc(textoCta(d)) + ' ' + ICON_ARROW + '</a>' +
       '<a class="btn btn-linea-o" href="' + esc(gcal(d)) + '" target="_blank" rel="noopener">Agregar a Google Calendar</a>' +
-      '<button type="button" class="btn btn-linea recursos" disabled>Recursos</button>' +
-      '<button type="button" class="btn btn-linea galeria" disabled>Galería</button></div>' +
+       material(d, 'btn-linea-o') + '</div>' +
       '<small>Instala Kiro e inicia sesión 24h antes desde casa.</small></div></article>';
     if (prox.length > 1) {
       html += '<div class="lista-ev">' + prox.slice(1).map(function (e, i) {
         var u = enlaceEv(e), x = /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "";
-        return '<a class="tarjeta-ev rv in" href="' + esc(u) + '"' + x + lumaAttr(e) + '><div class="medio">' + medio(e, i + 1) + '</div><div class="cuerpo">' +
+        return '<a class="tarjeta-ev" href="' + esc(u) + '"' + x + lumaAttr(e) + '><div class="medio">' + medio(e, i + 1) + '</div><div class="cuerpo">' +
           chips(e, e.start.getTime() <= ahora) + '<span class="cuando">' + esc(cuando(e)) + '</span><h3>' + esc(e.title) + '</h3><span class="donde">' + esc(e.location || "Por confirmar") + '</span></div></a>';
       }).join("") + '</div>';
     }
@@ -264,8 +265,8 @@ window.CUMULO_CONFIG = {
     if (pl) {
       var n = EVS.filter(function (x) { return x.end.getTime() >= Date.now(); }).length;
       pl.innerHTML = conectado
-        ? "La vitrina muestra <b>" + n + "</b> " + (n === 1 ? "evento próximo" : "eventos próximos") + ". La inscripción se carga desde Luma; la web y events.json se publican desde GitHub con AWS Amplify (Plan Basic $0)."
-        : "La inscripción usa el embed de Luma y la web se sirve con AWS Amplify (Plan Basic $0); los cambios se publican desde GitHub.";
+        ? "La vitrina muestra <b>" + n + "</b> " + (n === 1 ? "evento próximo" : "eventos próximos") + ". La agenda se guarda en GitHub y la inscripción se carga desde Luma."
+        : "La agenda se guarda en GitHub y la inscripción se carga desde Luma.";
     }
   }
 
@@ -325,28 +326,50 @@ window.CUMULO_CONFIG = {
     }).join("");
   }
 
-  /* ---------- 6. movimiento: parallax, aparición, cabecera, menú y volver arriba */
+  /* ---------- 6. movimiento: parallax, cabecera, menú y volver arriba */
   var cab = q("#cab");
-  var capas = [[q(".capa.far"), .16, 10], [q(".capa.mid"), .1, 18], [q(".capa.near"), .04, 26]];
+  var valle = q(".hero .skyline");
+  if (valle) {
+    var capas = qa(".capa", valle);
+    function ajustarValle() {
+      if (!valle.clientWidth || !valle.clientHeight) return;
+      var tramo = Math.max(4800, Math.ceil(valle.clientWidth * 420 / valle.clientHeight) + 320);
+      capas.forEach(function (capa) {
+        if (capa.dataset.ciclo === String(tramo)) return;
+        // The neutral extension keeps both copies of each landmark farther apart than the viewport.
+        var relleno = q("[data-relleno]", capa), copia = q("[data-repeticion]", capa);
+        var copiaRelleno = q("[data-repeticion-relleno]", capa), extra = tramo - 4800;
+        relleno.setAttribute("transform", "translate(4800) scale(" + extra + " 1)");
+        copia.setAttribute("x", tramo);
+        copia.removeAttribute("display");
+        copiaRelleno.setAttribute("x", tramo);
+        copiaRelleno.removeAttribute("display");
+        capa.setAttribute("viewBox", "0 0 " + tramo * 2 + " 420");
+        capa.style.setProperty("--valle-ancho", tramo * 2);
+        capa.style.setProperty("--valle-duracion", tramo / Number(capa.dataset.ritmo) + "s");
+        capa.dataset.ciclo = tramo;
+      });
+    }
+    ajustarValle();
+    if ("ResizeObserver" in window) new ResizeObserver(ajustarValle).observe(valle);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entradas) {
+        capas.forEach(function (capa) { capa.style.animationPlayState = entradas[0].isIntersecting ? "running" : "paused"; });
+      }).observe(valle);
+    }
+  }
   var nube = q(".nube-hero .flota");
   var px = 0, sy = 0, pend = false;
   function aplicar() {
     pend = false;
     if (cab) cab.classList.toggle("solida", window.scrollY > 30);
     if (reduce) return;
-    capas.forEach(function (c) { if (c[0]) c[0].style.translate = (px * -c[2]).toFixed(1) + "px " + (sy * c[1]).toFixed(1) + "px"; });
     if (nube) nube.style.translate = (px * 14).toFixed(1) + "px " + (sy * -0.12).toFixed(1) + "px";
   }
   function pedir() { if (!pend) { pend = true; requestAnimationFrame(aplicar); } }
   window.addEventListener("scroll", function () { sy = Math.min(window.scrollY, 900); pedir(); }, { passive: true });
   if (hero && !reduce) hero.addEventListener("pointermove", function (e) { var r = hero.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; pedir(); });
   aplicar();
-
-  var rvs = qa(".rv");
-  if ("IntersectionObserver" in window && !reduce) {
-    var io = new IntersectionObserver(function (ents) { ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: .08 });
-    rvs.forEach(function (el) { io.observe(el); });
-  } else rvs.forEach(function (el) { el.classList.add("in"); });
 
   var btn = q("#menu-btn"), nav = q("#nav");
   if (btn && nav) {
@@ -380,128 +403,86 @@ window.CUMULO_CONFIG = {
     ["λ", "S3", "deploy", "serverless", "git push", "{ }", "200 OK", "JSON", "CDN", "IaC", "cron(1h)", "docker"]
   ];
   var NUBE_LL = '<svg viewBox="60 120 298 180" aria-hidden="true"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/><circle cx="200" cy="220" r="80"/></g></svg>';
-  var lluviaActiva = false, heroVisible = true;
+  var RAYO_LL = '<svg class="rayo" viewBox="0 0 44 76" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M25 2 13 27 24 25 17 45 22 43 14 67" stroke-width="1.6"/><path d="M19 39 31 36 35 49" opacity=".55"/></svg>';
   var capaLl = q("#lluvia");
+  var tiempoLl = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var gotero, finLluvia, heroVisible = true;
   function al(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function encender(x, ventanas) {
-    var cerca = (typeof ventanas === "function" ? ventanas() : ventanas).filter(function (v) { return Math.abs(v.x - x) < 46; });
-    for (var i = 0; i < 3 && cerca.length; i++) {
-      var v = cerca.splice(Math.floor(Math.random() * cerca.length), 1)[0];
-      if (v.el.classList.contains("enciende")) continue;
-      v.el.classList.add("enciende");
-      (function (el) { setTimeout(function () { el.classList.remove("enciende"); }, 2200 + Math.random() * 2400); })(v.el);
-    }
+  function detenerLluvia() {
+    clearInterval(gotero);
+    clearTimeout(finLluvia);
+    finLluvia = null;
+    capaLl.getAnimations({ subtree: true }).forEach(function (animacion) { animacion.cancel(); });
+    capaLl.replaceChildren();
   }
-  function lluvia(fuerte) {
-    if (reduce || lluviaActiva || !hero || !capaLl || document.hidden) return;
-    if (!document.createElement("div").animate) return;
-    lluviaActiva = true;
-    var hr = hero.getBoundingClientRect(), W = hr.width, H = hero.clientHeight;
-    var sk = q(".hero .skyline"), skH = sk ? sk.getBoundingClientRect().height : 260;
-    var suelo = H - skH * 0.45;
-    var ventanas = function () { var b = hero.getBoundingClientRect(); return qa(".hero .skyline .capa.near .w").map(function (el) { var r = el.getBoundingClientRect(); return { el: el, x: r.left - b.left + r.width / 2 }; }).filter(function (v) { return v.x > -20 && v.x < W + 20; }); };
-    var pal = PALABRAS[fuerte ? 1 : (Math.random() < .5 ? 0 : 1)].concat(PALABRAS[0].slice(0, 4));
-    var ancho = Math.round(Math.max(230, Math.min(460, W * .32))), alto = ancho * 180 / 298;
-    var y = Math.max(110, H * (.17 + Math.random() * .08));
-    var x1 = W * (.2 + Math.random() * .5) - ancho / 2, x2 = x1 + 50;
-    var T = fuerte ? 12000 : 10000, t0 = performance.now();
+  function lluvia() {
+    if (tiempoLl.matches || finLluvia || !heroVisible || document.hidden) return;
+    var W = hero.clientWidth, H = hero.clientHeight;
+    var pal = al(PALABRAS);
+    var ancho = Math.round(Math.max(155, Math.min(360, W * .28)));
+    var y = H * (.15 + Math.random() * .05);
+    var x = (W - ancho) * (.15 + Math.random() * .7);
+    var T = 6200, t0 = performance.now();
+    var cuandoRayo = Math.random() < .72 ? T * (.3 + Math.random() * .28) : Infinity;
     var nube = document.createElement("div");
     nube.className = "nube-lluvia"; nube.style.width = ancho + "px"; nube.innerHTML = NUBE_LL;
     capaLl.appendChild(nube);
+    function posicion(x, y) { return "translate(" + x + "px," + y + "px)"; }
     nube.animate([
-      { transform: "translate(" + (-ancho - 40) + "px," + y + "px)", opacity: 0 },
-      { transform: "translate(" + x1 + "px," + y + "px)", opacity: 1, offset: .25 },
-      { transform: "translate(" + x2 + "px," + y + "px)", opacity: 1, offset: .75 },
-      { transform: "translate(" + (W + 40) + "px," + y + "px)", opacity: 0 }
-    ], { duration: T, easing: "ease-in-out", fill: "forwards" });
+      { transform: posicion(x - 25, y - 6), opacity: 0, easing: "ease-out" },
+      { transform: posicion(x, y), opacity: .75, offset: .16 },
+      { transform: posicion(x + 32, y + 7), opacity: .75, offset: .72, easing: "ease-in" },
+      { transform: posicion(x + 70, y + 2), opacity: 0 }
+    ], { duration: T, fill: "forwards" });
     function gota(gx, gy) {
-      var el = document.createElement("span"), palabra = Math.random() < .5;
+      var el = document.createElement("span"), palabra = Math.random() < .28;
       el.className = palabra ? "gota" + (Math.random() < .3 ? " c" : "") : "gota linea";
       if (palabra) el.textContent = al(pal);
+      else el.style.height = (16 + Math.random() * 18) + "px";
       capaLl.appendChild(el);
-      var fin = suelo - Math.random() * 30, dx = (Math.random() - .5) * 26;
-      var a = el.animate([
-        { transform: "translate(" + gx + "px," + gy + "px)", opacity: 0 },
-        { transform: "translate(" + (gx + dx * .2) + "px," + (gy + 30) + "px)", opacity: 1, offset: .12 },
-        { transform: "translate(" + (gx + dx) + "px," + fin + "px)", opacity: .9 }
-      ], { duration: 1500 + Math.random() * 900, easing: "cubic-bezier(.45,0,.85,.55)" });
-      a.onfinish = function () {
-        el.remove();
-        var o = document.createElement("span"); o.className = "onda"; capaLl.appendChild(o);
-        var oa = o.animate([
-          { transform: "translate(" + (gx + dx) + "px," + fin + "px) scale(.3)", opacity: .9 },
-          { transform: "translate(" + (gx + dx) + "px," + fin + "px) scale(1.7)", opacity: 0 }
-        ], { duration: 650, easing: "ease-out" });
-        oa.onfinish = function () { o.remove(); };
-        encender(gx + dx, ventanas);
-      };
+      var dx = gx + 7 + Math.random() * 17;
+      el.animate([
+        { transform: posicion(gx, gy) + " translateY(-100%)", opacity: 0, easing: "ease-in" },
+        { transform: posicion(gx + 3, gy + 45) + " translateY(-100%)", opacity: palabra ? .86 : .96, offset: .14, easing: "cubic-bezier(.4,.2,.65,.68)" },
+        { transform: posicion(dx, hero.clientHeight), opacity: palabra ? .86 : .96 }
+      ], { duration: 1500 + Math.random() * 550 }).onfinish = function () { el.remove(); };
     }
-    var gotero = setInterval(function () {
+    gotero = setInterval(function () {
       var t = performance.now() - t0;
-      if (t < T * .27) return;
-      if (t > T * .72) { clearInterval(gotero); return; }
-      var cx = x1 + (x2 - x1) * ((t - T * .25) / (T * .5));
-      gota(cx + ancho * (.18 + Math.random() * .64), y + alto * .78);
-    }, fuerte ? 85 : 150);
-    setTimeout(function () { nube.remove(); lluviaActiva = false; cielo(); }, T + 2700);
-  }
-  if (hero && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }, { threshold: .2 }).observe(hero);
-  }
-  function programar(espera) {
-    setTimeout(function () {
-      if (heroVisible && !document.hidden) lluvia(Math.random() < .3);
-      programar(35000 + Math.random() * 15000);
-    }, espera);
-  }
-  if (!reduce) programar(10000);
-  var nubeHero = q(".nube-hero");
-  if (nubeHero) nubeHero.addEventListener("click", function () { lluvia(true); });
-
-  var valle = q(".hero .skyline"), verEventos = q('.hero a[href="#eventos"]');
-  if (hero && valle && valle.animate && window.matchMedia) {
-    var menosMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var pulso, ronda;
-    function pulsoValle(rapido) {
-      if (menosMovimiento.matches || document.hidden || pulso || (!rapido && lluviaActiva)) return;
-      var caja = hero.getBoundingClientRect(), horizonte = valle.getBoundingClientRect(), duracion = rapido ? 780 : 2100;
-      var arribaVisible = Math.max(caja.top, 0), abajoVisible = Math.min(caja.bottom, window.innerHeight);
-      if (!caja.width || abajoVisible - arribaVisible < 50) return;
-      var ventanas = qa(".capa.near .w, .capa.near .w2", valle).map(function (el) {
-        var r = el.getBoundingClientRect();
-        return { el: el, x: r.left + r.width / 2 - caja.left, y: r.top + r.height / 2 - caja.top };
-      }).filter(function (v) { return v.y + caja.top > arribaVisible + 12 && v.y + caja.top < abajoVisible - 12; });
-      var carril = horizonte.top + horizonte.height * .63;
-      if (carril >= abajoVisible && verEventos) {
-        var bajoBoton = verEventos.getBoundingClientRect().bottom + 16;
-        if (bajoBoton > arribaVisible && bajoBoton < abajoVisible) carril = bajoBoton;
+      if (t < T * .13) return;
+      if (t > T * .68) { clearInterval(gotero); return; }
+      var caja = capaLl.getBoundingClientRect(), n = nube.getBoundingClientRect();
+      var gx = Math.min(W - 32, n.left - caja.left + ancho * (.18 + Math.random() * .62));
+      var gy = n.bottom - caja.top - n.height * .06;
+      if (t >= cuandoRayo) {
+        cuandoRayo = Infinity;
+        capaLl.insertAdjacentHTML("beforeend", RAYO_LL);
+        var rayo = capaLl.lastElementChild;
+        var origen = posicion(gx, gy - 6);
+        rayo.animate([
+          { transform: origen + " scale(.85,.7)", opacity: 0, easing: "ease-out" },
+          { transform: origen + " scale(1)", opacity: .85, offset: .18 },
+          { transform: origen + " scale(1)", opacity: 0 }
+        ], { duration: 320 }).onfinish = function () { rayo.remove(); };
       }
-      var y = Math.max(arribaVisible + 12, Math.min(carril, abajoVisible - 36)) - caja.top;
-      var pasos = [.19, .48, .77].map(function (fraccion) {
-        var x = caja.width * fraccion;
-        var v = ventanas.reduce(function (mejor, actual) {
-          return Math.abs(actual.x - x) < Math.abs(mejor.x - x) ? actual : mejor;
-        }, { x: x - caja.width * .1 });
-        if (!v.el) return { transform: "translate(" + x + "px," + y + "px)", offset: fraccion, opacity: 1 };
-        var offset = v.x / caja.width;
-        v.el.animate([{ opacity: .6 }, { opacity: 1, fill: "#19B8E8", offset: .22 }, { opacity: .6 }], { duration: 620, delay: duracion * offset });
-        return { transform: "translate(" + v.x + "px," + v.y + "px)", offset: offset, opacity: 1 };
-      });
-      pulso = document.createElement("span");
-      pulso.className = "pulso-valle";
-      pulso.setAttribute("aria-hidden", "true");
-      hero.appendChild(pulso);
-      pulso.animate([{ transform: "translate(0," + y + "px)", opacity: 0 }].concat(pasos, {
-        transform: "translate(" + caja.width + "px," + y + "px)", opacity: 0
-      }), duracion).onfinish = function () { pulso.remove(); pulso = null; };
+      gota(gx, gy);
+    }, 140);
+    finLluvia = setTimeout(detenerLluvia, T + 900);
+  }
+  if (hero && capaLl && capaLl.animate) {
+    function programar(espera) {
+      setTimeout(function () {
+        lluvia();
+        programar(35000 + Math.random() * 15000);
+      }, espera);
     }
-    if (verEventos) verEventos.addEventListener("click", function () { pulsoValle(true); });
+    programar(4000 + Math.random() * 10000);
+    tiempoLl.addEventListener("change", detenerLluvia);
+    document.addEventListener("visibilitychange", function () { if (document.hidden && finLluvia) detenerLluvia(); });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entradas) {
-        clearInterval(ronda);
-        if (!entradas[0].isIntersecting) return;
-        pulsoValle(false);
-        ronda = setInterval(function () { pulsoValle(false); }, 16000);
+        heroVisible = entradas[0].isIntersecting;
+        if (!heroVisible && finLluvia) detenerLluvia();
       }).observe(hero);
     }
   }
