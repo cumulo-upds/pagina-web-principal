@@ -8,6 +8,13 @@ Thumbs.db
 node_modules/
 dist/
 build/
+.next/
+.amplify/
+.amplify-hosting/
+/public/
+/.cumulo-landing.html
+*.sql.dump
+/backups/
 *.log
 /meta.json
 /graphify-out/
@@ -17,6 +24,7 @@ build/
 .env
 .env.*
 .aws/
+.secrets/
 credentials
 *.pem
 *.key
@@ -31,3 +39,5 @@ credentials
 /CONTEXTO_AGENTE_17DIC.md
 /contexto_maestro_del_proyecto_17_dic.md
 *.zip
+
+/amplify.local.json

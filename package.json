@@ -1,7 +1,23 @@
 {
-  "name": "cumulo",
+  "name": "cumulo-publicacion",
   "private": true,
+  "engines": { "node": ">=24" },
   "scripts": {
-    "build:amplify": "node build-static.cjs"
+    "dev": "node scripts/stage-public.mjs --dev && next dev --hostname 127.0.0.1",
+    "build": "node scripts/stage-public.mjs && next build",
+    "build:amplify": "adapter-nextjs",
+    "start": "next start",
+    "test": "node --test",
+    "export:static": "node scripts/export-static.mjs",
+    "import:legacy": "node scripts/prepare-legacy.mjs"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "1.0.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@aws-amplifygen3/adapter-nextjs": "1.1.0"
   }
 }

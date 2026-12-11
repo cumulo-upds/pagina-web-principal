@@ -1,8 +1,7 @@
 /* ==================================================================
-   EDITA AQUÍ · enlaces y eventos de respaldo
+   EDITA AQUÍ · enlaces de la comunidad
    - Un enlace vacío o con "REEMPLAZAR" no aparece en la página.
-   - La vitrina usa events.json, publicado desde GitHub con Amplify.
-     Mientras no exista, muestra los eventos de "eventosLuma".
+   - La agenda y el Laboratorio usan el catálogo publicado en el panel.
    ================================================================== */
 window.CUMULO_CONFIG = {
   links: {
@@ -14,34 +13,6 @@ window.CUMULO_CONFIG = {
     linkedin:  "https://www.linkedin.com/company/REEMPLAZAR",
     correo:    "mailto:REEMPLAZAR@gmail.com"
   },
-  eventosJson: "events.json",
-  /* true: "Inscribirme aquí" abre la inscripción de Luma encima de la página
-     (Luma "Insertar como botón"). Necesita el ID del evento (evt-...):
-     se toma de su enlace o código; sin ID, el botón lleva a Luma. */
-  lumaBoton: true,
-  /* true: el próximo evento se muestra con la página de inscripción de Luma
-     incrustada (Luma "Insertar página del evento"). Para otro evento no hace
-     falta copiar el iframe: basta con su link o su código en "eventosLuma". */
-  lumaEmbed: true,
-  /* ----------------------------------------------------------------
-     EVENTOS DE LUMA · la forma fácil
-     1. En Luma: tu evento > Más > Insertar evento > "Insertar como botón".
-     2. Pega el código entre las comillas `  ` de "luma" (o solo el link).
-        No pegues la línea <script>: la web ya la carga sola.
-     3. Completa título, fecha, hora y lugar.
-     Los eventos de events.json se combinan con esta lista sin repetirse.
-     ---------------------------------------------------------------- */
-  eventosLuma: [
-    {
-      luma: `<a href="https://luma.com/event/evt-WPIaDjDfVCZGl2g" class="luma-checkout--button" data-luma-action="checkout" data-luma-event-id="evt-WPIaDjDfVCZGl2g">Inscribirse al evento</a>`,
-      title: "Desarrollando una Feliz Navidad con Kiro",
-      start: "2026-12-17T18:00:00-04:00",
-      end: "2026-12-17T20:45:00-04:00",
-      location: "UPDS Cochabamba · Irigoyen 1555",
-       description: "Taller para principiantes: instala Kiro, el IDE con IA de AWS, crea y personaliza tu carta de Navidad digital con Kiro y publícala con Amazon S3 y CloudFront. Trae tu laptop."
-    }
-  ],
-  eventosRespaldo: [],
   /* Equipo: deja la lista vacía para ocultar la sección. foto: "assets/equipo/ana.jpg" */
   equipo: []
 };
@@ -93,21 +64,38 @@ window.CUMULO_CONFIG = {
   cielo();
 
   /* ---------- 3. vitrina de eventos */
-  var EVS = [], PAST = [], META = null, MODO = "local", DESTACADO = null;
-  function lumaUrl(c) {
-    c = String(c || "").trim();
-    var m = c.match(/href=["']([^"']+)["']/); if (m) return m[1];
-    if (/^https?:\/\//.test(c)) return c;
-    var id = (c.match(/evt-[A-Za-z0-9]+/) || [])[0];
-    return id ? "https://luma.com/event/" + id : "";
+  var EVS = [], PAST = [], DESTACADO = null, estadoFeed = "unavailable", previewNow = null;
+  var siguienteCambio = Infinity, caducaCopia = Infinity;
+  var preview = false;
+  try {
+    preview = window.parent !== window && /^\/admin\/?$/.test(window.parent.location.pathname) &&
+      new URLSearchParams(location.search).get("editorial-preview") === "1";
+  } catch {}
+  function reloj() { return previewNow === null ? Date.now() : previewNow; }
+  function destino(raw, tipo) {
+    if (typeof raw !== "string" || !raw || /[\\\s\u0000-\u001f]/.test(raw)) return "";
+    if (/^\/(?!\/)/.test(raw) && tipo !== "luma") {
+      var local = new URL(raw, location.origin);
+      if (!/^\/(?!\/)/.test(local.pathname)) return "";
+      if (tipo !== "imagen" || /^\/assets\/[\w/-]+\.(?:avif|jpe?g|png|webp|svg)$/i.test(local.pathname) && !local.search && !local.hash) return local.pathname + local.search + local.hash;
+      return "";
+    }
+    if (preview && tipo === "imagen") return "";
+    try {
+      var url = new URL(raw);
+      if (url.protocol !== "https:" || url.username || url.password || url.port) return "";
+      if (tipo === "luma" && (!/^(luma\.com|lu\.ma)$/.test(url.hostname) ||
+          !/^\/(?:event\/evt-[A-Za-z0-9]+|[\w-]+)$/.test(url.pathname) || url.search || url.hash)) return "";
+      return url.href;
+    } catch { return ""; }
   }
   function aEvento(e, i) {
     var s = new Date(e.start); if (isNaN(s.getTime())) return null;
-    var f = e.end ? new Date(e.end) : new Date(s.getTime() + 2 * 3600e3);
+    var f = new Date(e.end); if (!Number.isFinite(f.getTime()) || f <= s) return null;
     return { id: e.id || ("ev" + i), title: e.title || "Evento de Cúmulo", start: s, end: f, location: e.location || "",
-      online: !!e.online, url: e.url || lumaUrl(e.luma), source: e.source || "cumulo", image: e.image || "", description: e.description || "", ejemplo: !!e.ejemplo,
-      resourcesUrl: e.resourcesUrl || "", showcaseUrl: e.showcaseUrl || "",
-      lumaId: e.luma_id || e.lumaId || (String((e.luma || "") + " " + (e.url || "")).match(/evt-[A-Za-z0-9]+/) || [""])[0] };
+      online: !!e.online, url: destino(e.url, "luma"), source: "luma", image: destino(e.image, "imagen"), description: e.description || "",
+      resourcesUrl: destino(e.resourcesUrl), showcaseUrl: destino(e.showcaseUrl), instructions: e.instructions || "",
+      lumaId: e.mode === "embed" && /^evt-[A-Za-z0-9]+$/.test(e.lumaId || "") ? e.lumaId : "" };
   }
   var FUENTE = { luma: "Luma", cumulo: "Cúmulo" };
   var NUBE = '<svg viewBox="60 120 298 180" aria-hidden="true"><g fill="currentColor"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/><circle cx="200" cy="220" r="80"/></g><circle cx="338" cy="140" r="20" fill="#19B8E8"/></svg>';
@@ -123,15 +111,15 @@ window.CUMULO_CONFIG = {
     return "#unete";
   }
   function textoCta(ev) {
-    if (ev.lumaId && CFG.lumaBoton !== false) return "Inscribirme aquí";
+    if (ev.lumaId) return "Inscribirme aquí";
     return ev.source === "luma" ? "Inscribirme en Luma" : "Ver detalles";
   }
   function lumaAttr(ev) {
-    return ev.lumaId && CFG.lumaBoton !== false ? ' data-luma-action="checkout" data-luma-event-id="' + esc(ev.lumaId) + '"' : "";
+    return !preview && ev.lumaId ? ' data-luma-action="checkout" data-luma-event-id="' + esc(ev.lumaId) + '"' : "";
   }
   var lumaCargando = false;
   function activarLuma() {
-    if (CFG.lumaBoton === false || !q("[data-luma-event-id]")) return;
+    if (preview || !q("[data-luma-event-id]")) return;
     if (window.luma && window.luma.initCheckout) { window.luma.initCheckout(); return; }
     if (lumaCargando) return;
     lumaCargando = true;
@@ -157,40 +145,34 @@ window.CUMULO_CONFIG = {
   var NUBE_DL = '<svg class="dl-nube" viewBox="60 120 298 180" aria-hidden="true"><g fill="#262C5C"><circle cx="110" cy="250" r="50"/><circle cx="290" cy="240" r="60"/><rect x="110" y="240" width="180" height="60"/></g><circle cx="200" cy="220" r="80" fill="#30367A"/><circle cx="338" cy="140" r="20" fill="#19B8E8"/></svg>';
   var ICON_PIN = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></svg>", ICON_CLOCK = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>", ICON_ARROW = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>";
 
-  function material(d, clase) {
-    return (listo(d.resourcesUrl) ? '<button type="button" class="btn ' + clase + ' recursos" disabled>Recursos</button>' : '') +
-      (listo(d.showcaseUrl) ? '<button type="button" class="btn ' + clase + ' galeria" disabled>Galería</button>' : '');
-  }
-
   function destacadoLuma(d, enCurso) {
     var src = "https://luma.com/embed/event/" + encodeURIComponent(d.lumaId) + "/simple";
     var dia = cap(fmt({ weekday: "long" }).format(d.start));
     var mesLargo = fmt({ month: "long" }).format(d.start);
     var fin = fHora.format(d.end);
-    var abrir = "https://luma.com/event/" + encodeURIComponent(d.lumaId);
-    return '<article class="dl' + (enCurso ? ' dl-vivo' : '') + '">' +
+    var abrir = enlaceEv(d);
+    return '<article class="dl' + (enCurso ? ' dl-vivo' : '') + (d.lumaId ? '' : ' dl-sin-embed') + '">' +
       '<div class="dl-info">' + NUBE_DL +
         '<h3>' + esc(d.title) + '</h3>' +
         '<p class="dl-cuando">' + (enCurso ? '<span class="ev-vivo">En vivo</span>' : 'Próximo evento') + '</p>' +
         '<div class="dl-fecha"><b>' + esc(fNum.format(d.start)) + '</b><span>' + esc(mesLargo) + '<br>' + esc(dia) + ' · ' + esc(fHora.format(d.start)) + '–' + esc(fin) + '</span></div>' +
-        '<p class="dl-lugar">' + ICON_PIN + esc(d.location || "Por confirmar") + '</p>' +
+        (d.location || d.online ? '<p class="dl-lugar">' + ICON_PIN + esc(d.location || 'En línea') + '</p>' : '') +
         '<a class="btn btn-blanco dl-abrir" href="' + esc(abrir) + '" target="_blank" rel="noopener">Abrir en Luma ' + ICON_ARROW + '</a>' +
         (enCurso ? "" : '<div class="cuenta" data-cuenta="' + d.start.getTime() + '" aria-label="Cuenta regresiva"><div><b data-u="d">00</b><small>días</small></div><div><b data-u="h">00</b><small>horas</small></div><div><b data-u="m">00</b><small>min</small></div><div><b data-u="s">00</b><small>seg</small></div></div>') +
-        '<a class="dl-cal" href="' + esc(gcal(d)) + '" target="_blank" rel="noopener">Agregar a Google Calendar</a>' +
-        (d.resourcesUrl || d.showcaseUrl ? '<div class="chips">' + material(d, 'btn-linea') + '</div>' : '') +
-        '<small>Instala Kiro e inicia sesión 24h antes desde casa.</small>' +
+         '<a class="dl-cal" href="' + esc(gcal(d)) + '" target="_blank" rel="noopener">Agregar a Google Calendar</a>' +
+        (d.instructions ? '<small>' + esc(d.instructions) + '</small>' : '') +
       '</div>' +
-      '<div class="dl-embed">' +
-        '<div class="dl-marco"><p class="dl-carga">Cargando la inscripción…</p>' +
-          '<iframe src="' + esc(src) + '" title="Inscripción en Luma: ' + esc(d.title) + '" loading="lazy" allow="fullscreen; payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-        '</div>' +
-      '</div>' +
+       (d.lumaId ? '<div class="dl-embed">' +
+         '<div class="dl-marco"><p class="dl-carga">' + (preview ? 'Aquí se mostrará la inscripción en Luma.' : 'Cargando la inscripción…') + '</p>' +
+           (preview ? '' : '<iframe src="' + esc(src) + '" title="Inscripción en Luma: ' + esc(d.title) + '" loading="lazy" allow="fullscreen; payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>') +
+         '</div>' +
+       '</div>' : '') +
     '</article>';
   }
 
   function tryUnlock(container, d) {
     if (!container || !d || container.dataset.unlocked === '1') return;
-    if (!(new URLSearchParams(location.search).get('previewUnlock') === '1' || Date.now() >= d.start.getTime())) return;
+    if (reloj() < d.start.getTime()) return;
     [["recursos", d.resourcesUrl], ["galeria", d.showcaseUrl]].forEach(function (item) {
       var b = q("button." + item[0], container); if (!b || !listo(item[1])) return;
       try { var url = new URL(item[1], location.href); } catch (e) { return; }
@@ -206,113 +188,46 @@ window.CUMULO_CONFIG = {
 
   function pintar() {
     var cont = q("#vitrina"); if (!cont) return;
-    var ahora = Date.now();
-    var prox = EVS.filter(function (e) { return e.end.getTime() >= ahora; });
+    var ahora = reloj();
+    var prox = EVS.filter(function (e) { return e.end.getTime() > ahora; });
+    siguienteCambio = prox.reduce(function (min, e) {
+      return Math.min(min, e.start.getTime() > ahora ? e.start.getTime() : Infinity, e.end.getTime());
+    }, Infinity);
+    var past = PAST.concat(EVS.filter(function (e) { return e.end.getTime() <= ahora; }))
+      .sort(function (a, b) { return b.end - a.end; }).slice(0, 8);
     if (!prox.length) {
       DESTACADO = null;
-      cont.innerHTML = '<div class="vacio"><p>Estamos preparando el próximo evento. Síguenos y te enteras primero.</p>' +
-        '<a class="btn btn-oscuro" href="#redes">Ver nuestras redes ' + ICON_ARROW + '</a></div>';
+      cont.innerHTML = '<div class="vacio"><p>' + (estadoFeed === 'unavailable' ? 'La agenda no está disponible por ahora.' : 'Estamos preparando el próximo evento. Síguenos y te enteras primero.') + '</p>' +
+        '<a class="btn btn-oscuro" href="#redes">Ver nuestras redes ' + ICON_ARROW + '</a></div>' + lineaFechas(past, ahora);
       return;
     }
-    var d = prox[0], enCurso = d.start.getTime() <= ahora;
-    DESTACADO = d;
-    var url = enlaceEv(d), ext = /^https?:/.test(url) ? ' target="_blank" rel="noopener"' : "";
-    var html = (d.lumaId && CFG.lumaEmbed !== false) ? destacadoLuma(d, enCurso) : '<article class="destacado"><div class="medio">' + medio(d, 0) + '</div><div class="info">' + chips(d, enCurso) +
-      '<h3>' + esc(d.title) + '</h3><div class="meta"><span>' + ICON_CLOCK + esc(cuando(d)) + '</span><span>' + ICON_PIN + esc(d.location || "Por confirmar") + '</span></div>' +
-      (d.description ? '<p class="desc">' + esc(d.description) + '</p>' : "") +
-      (enCurso ? "" : '<div class="cuenta" data-cuenta="' + d.start.getTime() + '" aria-label="Cuenta regresiva"><div><b data-u="d">00</b><small>días</small></div><div><b data-u="h">00</b><small>horas</small></div><div><b data-u="m">00</b><small>min</small></div><div><b data-u="s">00</b><small>seg</small></div></div>') +
-      '<div class="acc"><a class="btn btn-oscuro" href="' + esc(url) + '"' + ext + lumaAttr(d) + '>' + esc(textoCta(d)) + ' ' + ICON_ARROW + '</a>' +
-      '<a class="btn btn-linea-o" href="' + esc(gcal(d)) + '" target="_blank" rel="noopener">Agregar a Google Calendar</a>' +
-       material(d, 'btn-linea-o') + '</div>' +
-      '<small>Instala Kiro e inicia sesión 24h antes desde casa.</small></div></article>';
-    if (prox.length > 1) {
-      html += '<div class="lista-ev">' + prox.slice(1).map(function (e, i) {
-        var u = enlaceEv(e), x = /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "";
-        return '<a class="tarjeta-ev" href="' + esc(u) + '"' + x + lumaAttr(e) + '><div class="medio">' + medio(e, i + 1) + '</div><div class="cuerpo">' +
-          chips(e, e.start.getTime() <= ahora) + '<span class="cuando">' + esc(cuando(e)) + '</span><h3>' + esc(e.title) + '</h3><span class="donde">' + esc(e.location || "Por confirmar") + '</span></div></a>';
-      }).join("") + '</div>';
-    }
-    var past = PAST.concat(EVS.filter(function (e) { return e.end.getTime() < ahora; })).slice(0, 8);
-    if (past.length) {
-      html += '<div class="pasados"><h3>Ya pasaron</h3><ul>' + past.map(function (e) {
-        var inner = '<time>' + esc(fNum.format(e.start) + " " + mes(e.start)) + '</time>' + esc(e.title);
-        return '<li>' + (e.url ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<span class="p">' + inner + '</span>') + '</li>';
-      }).join("") + '</ul></div>';
-    }
-    cont.innerHTML = html;
-    tryUnlock(q("article", cont), d);
-    qa("#vitrina img[data-i]").forEach(function (img) {
-      img.addEventListener("error", function () { var i = +img.getAttribute("data-i"); var box = img.parentNode; box.innerHTML = arte(prox[i] || d, i); });
-    });
+    var d = prox.find(function (e) { return e.start.getTime() <= ahora; }) || prox[0];
+    cont.innerHTML = destacadoLuma(d, d.start.getTime() <= ahora) + lineaFechas(past.concat(prox), ahora);
     tic();
-    activarLuma();
+  }
+  function lineaFechas(eventos, ahora) {
+    if (preview || !eventos.length) return "";
+    return '<div class="agenda-flujo"><h3>Fechas de Cúmulo</h3><ol role="list">' + eventos.slice().sort(function (a, b) { return a.start - b.start; }).map(function (e) {
+      var finalizado = e.end.getTime() <= ahora, vivo = !finalizado && e.start.getTime() <= ahora;
+      var titulo = '<span class="agenda-titulo">' + esc(e.title) + '</span>';
+      if (!finalizado && e.url) titulo = '<a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + titulo + '</a>';
+      return '<li' + (vivo ? ' class="agenda-vivo"' : '') + '><div class="agenda-nodo"><time datetime="' + e.start.toISOString() + '"><b>' + esc(fNum.format(e.start)) + '</b> ' + esc(mes(e.start)) + '</time>' + titulo + '<span class="agenda-estado' + (vivo ? ' ev-vivo' : '') + '">' + (vivo ? 'En vivo' : finalizado ? 'Finalizado' : esc(fHora.format(e.start))) + '</span></div></li>';
+    }).join('') + '</ol></div>';
   }
 
-  function haceCuanto(iso) {
-    var t = new Date(iso).getTime(); if (isNaN(t)) return "—";
-    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
-    if (m < 1) return "hace segundos"; if (m < 60) return "hace " + m + " min";
-    var h = Math.round(m / 60); return h < 24 ? "hace " + h + " h" : "hace " + Math.round(h / 24) + " d";
-  }
-  function pintarEstado() {
-    var e = q("#estado"), txt = q("#estado-txt"), pl = q("#pulso-aws");
-    var conectado = MODO === "aws" && !!META;
-    if (e) {
-      e.hidden = !conectado;
-      if (conectado && txt) txt.textContent = "Vitrina publicada " + haceCuanto(META.generated_at);
-      if (conectado && META.sources) e.title = Object.keys(META.sources).map(function (k) { return k + ": " + META.sources[k]; }).join(" · ");
-    }
-    if (pl) {
-      var n = EVS.filter(function (x) { return x.end.getTime() >= Date.now(); }).length;
-      pl.innerHTML = conectado
-        ? "La vitrina muestra <b>" + n + "</b> " + (n === 1 ? "evento próximo" : "eventos próximos") + ". La agenda se guarda en GitHub y la inscripción se carga desde Luma."
-        : "La agenda se guarda en GitHub y la inscripción se carga desde Luma.";
-    }
-  }
-
-  function cargar() {
-    var src = CFG.eventosJson || "events.json";
-    var ok = function (d) {
-      MODO = "aws"; META = d;
-      EVS = (d.events || []).map(aEvento).filter(Boolean);
-      PAST = (d.past || []).map(aEvento).filter(Boolean);
-    };
-    var respaldo = function () {
-      MODO = "local"; META = null; PAST = [];
-      EVS = (CFG.eventosRespaldo || []).map(aEvento).filter(Boolean);
-    };
-    var fin = function () {
-      (CFG.eventosLuma || []).forEach(function (raw, i) {
-        var o = {}; for (var k in raw) o[k] = raw[k];
-        o.source = "luma"; o.id = o.id || "luma-" + i;
-        var m = aEvento(o, i); if (!m) return;
-        var dup = EVS.concat(PAST).some(function (e) {
-          return (m.lumaId && e.lumaId === m.lumaId) || (e.title === m.title && Math.abs(e.start - m.start) < 864e5);
-        });
-        if (dup) return;
-        if (m.end.getTime() < Date.now()) PAST.push(m); else EVS.push(m);
-      });
-      EVS.sort(function (a, b) { return a.start - b.start; });
-      PAST.sort(function (a, b) { return b.start - a.start; });
-      pintar(); pintarEstado();
-    };
-    if (!window.fetch) { respaldo(); fin(); return; }
-    fetch(src, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(function (d) { if (!d || !Array.isArray(d.events)) throw new Error("formato"); ok(d); })
-      .catch(respaldo).then(fin);
-  }
 
   /* ---------- 4. reloj, cuentas regresivas y franja */
   function partes(ms) { ms = Math.max(0, ms); var s = Math.floor(ms / 1000); return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 }; }
   function tic() {
+    if (reloj() >= caducaCopia) { mostrar({ state: 'unavailable' }); return; }
+    if (reloj() >= siguienteCambio) { pintar(); return; }
     qa("[data-cuenta]").forEach(function (c) {
-      var t = partes(+c.getAttribute("data-cuenta") - Date.now());
+      var t = partes(+c.getAttribute("data-cuenta") - reloj());
       ["d", "h", "m", "s"].forEach(function (k) { var b = q('[data-u="' + k + '"]', c); if (b) b.textContent = k === "d" ? String(t.d) : pad(t[k]); });
     });
-    tryUnlock(q("#vitrina > article"), DESTACADO);
   }
   setInterval(tic, 1000);
-  setInterval(function () { cielo(); pintarEstado(); }, 60000);
+  setInterval(cielo, 60000);
   tic();
 
   /* ---------- 5. equipo */
@@ -487,5 +402,75 @@ window.CUMULO_CONFIG = {
     }
   }
 
-  cargar();
+  var proyectos = q("#proyectos"), proyectosEstado = q("#proyectos-estado");
+  function pintarProyectos(datos) {
+    if (!proyectos || !proyectosEstado) return;
+    proyectos.replaceChildren();
+      datos.forEach(function (dato) {
+        if (!dato || typeof dato.nombre !== "string" || !dato.nombre.trim() ||
+            typeof dato.descripcion !== "string" || !dato.descripcion.trim() ||
+            typeof dato.repo !== "string" || !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/i.test(dato.repo) ||
+            /\/\.{1,2}\/?$/.test(dato.repo)) return;
+
+        var tarjeta = document.createElement("article");
+        tarjeta.className = "proyecto";
+        var portada = destino(dato.imagen, "imagen");
+        if (portada) {
+          var imagen = document.createElement("img");
+          imagen.alt = "";
+          imagen.loading = "lazy";
+          imagen.addEventListener("error", function () { imagen.remove(); });
+          imagen.src = portada;
+          tarjeta.appendChild(imagen);
+        }
+        var titulo = document.createElement("h3"), enlace = document.createElement("a");
+        enlace.href = dato.repo;
+        enlace.textContent = dato.nombre;
+        enlace.setAttribute("aria-label", dato.nombre + " en GitHub");
+        titulo.appendChild(enlace);
+        var descripcion = document.createElement("p");
+        descripcion.textContent = dato.descripcion;
+        tarjeta.append(titulo, descripcion);
+        proyectos.appendChild(tarjeta);
+      });
+    proyectosEstado.textContent = estadoFeed === 'unavailable' ? 'El catálogo no está disponible por ahora.' :
+      proyectos.childElementCount ? "¿Quieres mostrar lo que construiste?" : "Todavía no hay proyectos publicados. Comparte tu repositorio público con el equipo de Cúmulo.";
+  }
+
+  function mostrar(result) {
+    estadoFeed = result.state;
+    caducaCopia = result.state === 'cached' ? result.fetchedAt + 15 * 60 * 1000 : Infinity;
+    var datos = result.data || { events: [], past: [], projects: [] };
+    EVS = datos.events.map(aEvento).filter(Boolean).sort(function (a, b) { return a.start - b.start; });
+    PAST = datos.past.map(aEvento).filter(Boolean);
+    pintar(); pintarProyectos(datos.projects);
+    var estado = q('#estado'), texto = q('#estado-txt');
+    if (estado && texto && !preview) {
+      estado.hidden = result.state === 'live';
+      texto.textContent = result.state === 'cached' ? 'Mostrando una copia pública de las ' + fHora.format(result.fetchedAt) + ' (hora de Bolivia).' : 'Contenido temporalmente no disponible.';
+    }
+  }
+  if (preview) {
+    document.documentElement.classList.add('vista-editorial');
+    document.addEventListener('click', function (event) { if (event.target.closest('a')) event.preventDefault(); }, true);
+    window.addEventListener('message', function (event) {
+      var input = event.data;
+      if (event.source !== window.parent || event.origin !== location.origin || input?.type !== 'cumulo:editorial-preview' || !['event', 'project'].includes(input.kind)) return;
+      var now = new Date(input.now).getTime();
+      previewNow = Number.isFinite(now) ? now : null;
+      document.documentElement.dataset.previewKind = input.kind;
+      mostrar({ state: 'live', data: {
+        events: input.data && input.kind === 'event' ? [input.data] : [], past: [],
+        projects: input.data && input.kind === 'project' ? [input.data] : []
+      } });
+    });
+    window.parent.postMessage({ type: 'cumulo:preview-ready' }, location.origin);
+  } else {
+    var storage;
+    try { storage = window.localStorage; } catch {}
+    var snapshot = window.CUMULO_PUBLIC_SNAPSHOT;
+    if (snapshot) mostrar({ state: 'live', data: snapshot });
+    else if (window.CumuloPublicFeed) window.CumuloPublicFeed.load(window.CUMULO_BACKEND, window.fetch.bind(window), storage).then(mostrar);
+    else mostrar({ state: 'unavailable' });
+  }
 })();

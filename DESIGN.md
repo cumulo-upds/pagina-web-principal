@@ -28,7 +28,7 @@ La referencia es la portada en [index.html](index.html). Los valores que usa el 
 
 - **Noche, tinta y niebla.** El fondo oscuro le da espacio al cielo; las secciones claras permiten leer con calma. Usa tinta para texto sobre niebla.
 - **Morado y lavanda.** Son parte de la identidad de Cúmulo. Conserva los dos morados del [logo](assets/cumulo-logo.svg) y su silueta. Usa la lavanda para acentos sobre oscuro donde conserve contraste.
-- **Celeste.** El punto de la nube, la tilde del logo y el pulso comparten ese detalle. No lo uses para competir con cada título o botón.
+- **Celeste.** El punto de la nube, la tilde del logo y las gotas comparten ese detalle. No lo uses para competir con cada título o botón.
 
 ## Typography
 
@@ -40,12 +40,12 @@ El contenido usa un ancho máximo de `1200px`. La portada abre con el mensaje y 
 
 ## Components
 
-- **Portada.** El cielo usa cuatro estados según la hora de Cochabamba: noche, amanecer, día y atardecer. Mantén las capas del valle detrás del texto. La lluvia de ideas y el pulso son efectos distintos; el pulso se ve sin interacción y «Ver próximos eventos» también lo activa sin retrasar el salto a `#eventos`.
+- **Portada.** El cielo usa cuatro estados según la hora de Cochabamba: noche, amanecer, día y atardecer. Mantén las capas del valle detrás del texto y su desplazamiento continuo, sin huecos ni dos Cristos visibles a la vez. La lluvia de ideas aparece a intervalos aleatorios, cae delante de los edificios hasta salir por abajo y, a veces, trae un relámpago localizado bajo la nube.
 - **Botones.** Reutiliza las variantes de `.btn`: blanco sobre oscuro, oscuro sobre claro y contorno para acciones secundarias. Deja visible el foco. Usa un enlace para navegar y un botón para actuar en la página.
 - **Vitrina.** Muestra título, fecha, hora, lugar y una ruta clara a la inscripción. Conserva el enlace directo a Luma cuando haya un formulario incrustado; no obligues a esperar a que cargue el marco.
 
 ## Do's and Don'ts
 
 - **Mira el sitio en móvil y escritorio.** El título y la inscripción deben seguir visibles sin desplazamiento horizontal. Comprueba que el foco de teclado se distinga en las secciones claras y oscuras.
-- **Respeta el movimiento reducido.** El cielo puede seguir indicando la hora, pero no hace falta que llueva ni que pase el pulso para entender o usar la página.
+- **Respeta el movimiento reducido.** El cielo puede seguir indicando la hora, pero la lluvia y los relámpagos son decorativos y se desactivan.
 - **No cambies de identidad por un ajuste puntual.** Si el problema es un botón o una fecha difícil de leer, arregla eso antes de proponer otra paleta, tipografía o ilustración.

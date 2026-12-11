@@ -34,7 +34,7 @@
   --ancho:1200px;--r:22px;
 }
 *{box-sizing:border-box}
-[hidden]{display:none!important}
+[hidden]:not(.firma){display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--sans);background:var(--noche);color:#fff;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
 img,svg{display:block;max-width:100%}
@@ -253,8 +253,36 @@ p{margin:0}
 .pasados ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .pasados a,.pasados span.p{display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--separador);color:#4B5068;font-size:14.5px}
 .pasados time{font-family:var(--mono);font-size:13.5px}
+.agenda-flujo{margin-top:40px}
+.agenda-flujo h3{font:600 14px var(--mono);color:#5B6079;margin-bottom:16px}
+.agenda-flujo ol{display:flex;flex-wrap:wrap;gap:16px;margin:0;padding:0;list-style:none}
+.agenda-flujo li{position:relative;flex:1 1 220px;min-width:0;border-top:1px solid var(--separador);padding:16px 0 0}
+.agenda-flujo li::before{content:"";position:absolute;top:-4px;left:22px;width:7px;height:7px;border-radius:50%;background:#5B6079}
+.agenda-nodo{height:100%;display:grid;align-content:start;gap:4px;padding:12px 16px;border:1px solid var(--separador);border-radius:16px;background:#fff;overflow-wrap:anywhere}
+.agenda-nodo time{font:600 14px var(--mono);color:#4B5068}
+.agenda-nodo time b{font-size:22px}
+.agenda-nodo a{color:var(--morado-d);text-underline-offset:3px}
+.agenda-titulo{font-size:15px;font-weight:700}
+.agenda-estado{font-size:13px;color:#4B5068}
+.agenda-nodo .ev-vivo{color:#A81537}
+.agenda-vivo .agenda-nodo{outline:2px solid #CD2947;outline-offset:2px}
+.agenda-flujo .agenda-vivo::before{background:#CD2947}
+@media(max-width:560px){.agenda-flujo ol{display:grid;gap:12px}.agenda-flujo li{border-top:0;border-left:1px solid var(--separador);padding:0 0 0 16px}.agenda-flujo li::before{left:-4px;top:20px}}
 .vacio{border:1px solid var(--separador);border-radius:24px;padding:48px clamp(16px,5vw,28px);text-align:center;color:#4B5068;font-size:18px;background:#fff}
 .vacio .btn{margin-top:20px}
+.laboratorio-grid:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:32px}
+.laboratorio-estado{margin-top:32px}
+.proyecto{background:#fff;border:1px solid var(--separador);border-radius:22px;padding:22px;overflow-wrap:anywhere}
+.proyecto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:16px}
+.proyecto h3{margin:0;color:var(--noche)}
+.proyecto h3 a{color:var(--morado-d);text-underline-offset:.2em}
+.proyecto p{margin:8px 0 0;color:#4B5068}
+.vista-editorial body{background:var(--niebla)}
+.vista-editorial body > :not(main),.vista-editorial main > :not(#eventos,#laboratorio),
+.vista-editorial[data-preview-kind="event"] #laboratorio,.vista-editorial[data-preview-kind="project"] #eventos,
+.vista-editorial .laboratorio-estado,.vista-editorial #estado{display:none!important}
+.vista-editorial .sec{padding:24px 0}
+
 /* qué hacemos */
 .qh{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px}
 .qh-izq{position:sticky;top:110px;align-self:start}
@@ -397,29 +425,6 @@ p{margin:0}
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 </style>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Event",
-  "name": "Desarrollando una Feliz Navidad con Kiro",
-  "startDate": "2026-12-17T18:00:00-04:00",
-  "endDate": "2026-12-17T20:45:00-04:00",
-  "eventStatus": "https://schema.org/EventScheduled",
-  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-  "location": {
-    "@type": "Place",
-    "name": "UPDS Cochabamba",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Irigoyen 1555",
-      "addressLocality": "Cochabamba",
-      "addressRegion": "CB",
-      "addressCountry": "BO"
-    }
-  },
-  "description": "Taller: crea y personaliza tu carta de Navidad digital con Kiro. Trae tu laptop."
-}
-</script>
 </head>
 <body>
 
@@ -528,6 +533,7 @@ p{margin:0}
         <div class="acciones">
           <a class="btn btn-blanco" href="#redes" data-link="whatsapp" data-missing="#redes">Súmate a Cúmulo <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="btn btn-linea" href="#eventos">Ver próximos eventos</a>
+          <a class="btn btn-linea" href="#laboratorio">Visitar el laboratorio</a>
         </div>
         <div class="redes" id="redes">
           <p><b>Nuestras redes.</b> Únete para no perderte nada.</p>
@@ -585,6 +591,19 @@ p{margin:0}
     </div>
   </section>
 
+  <section class="sec blanco" id="laboratorio" aria-labelledby="t-laboratorio" tabindex="-1">
+    <div class="wrap">
+      <h2 class="h2" id="t-laboratorio">Laboratorio de Cúmulo.</h2>
+      <p class="bajada">Una vitrina para los proyectos que construimos en talleres y en equipo. Cada ficha enlaza al código en GitHub.</p>
+      <div class="laboratorio-grid" id="proyectos"></div>
+      <div class="vacio laboratorio-estado">
+        <p id="proyectos-estado" role="status"></p>
+        <noscript><p>Activa JavaScript para consultar el catálogo de proyectos.</p></noscript>
+        <a class="btn btn-oscuro" href="#redes" data-link="whatsapp" data-missing="#redes">Proponer un proyecto</a>
+      </div>
+    </div>
+  </section>
+
   <section class="sec claro" id="equipo" aria-labelledby="t-equipo">
     <div class="wrap">
       <h2 class="h2" id="t-equipo">Quiénes organizan.</h2>
@@ -600,7 +619,6 @@ p{margin:0}
         <details><summary>¿Cuánto cuesta?</summary><p>Nada. Participar en Cúmulo es gratis.</p></details>
         <details><summary>¿Quién puede participar?</summary><p>Estudiantes de la UPDS Cochabamba de cualquier carrera. Si eres de otra universidad y te interesa, escríbenos.</p></details>
         <details><summary>¿Qué necesito para un taller?</summary><p>Una laptop y ganas. Si hace falta crear una cuenta o instalar algo, lo avisamos antes en el grupo.</p></details>
-        <details><summary>¿Cúmulo es un grupo oficial de AWS?</summary><p>No. Cúmulo es una comunidad estudiantil independiente. Aprendemos con tecnologías de varios proveedores de nube, como AWS, pero no estamos afiliados a Amazon Web Services ni contamos con su patrocinio.</p></details>
       </div>
     </div>
   </section>
@@ -610,43 +628,46 @@ p{margin:0}
     <div class="wrap">
       <div>
         <h2 class="h2" id="t-como">Así construimos <span class="acento">la web de Cúmulo.</span></h2>
-        <p class="bajada">Guardamos el código y los eventos en GitHub. La portada es estática y las inscripciones se hacen en Luma.</p>
+        <p class="bajada">El código vive en GitHub. AWS Amplify sirve la web y el contenido publicado por el equipo. Las inscripciones se hacen en Luma.</p>
       </div>
       <div class="flujo">
         <p class="flujo-rot">Así llega un evento a la vitrina</p>
         <div class="flujo-fila">
           <div class="nodo"><span class="et">Origen</span><b>Luma</b><span>Creamos el evento como siempre.</span></div><div class="enlace" aria-hidden="true"></div>
           <div class="nodo"><span class="et">Embed</span><b>Luma (embed)</b><span>Formulario e inscripciones incrustadas en la web.</span></div><div class="enlace" aria-hidden="true"></div>
-          <div class="nodo"><span class="et">Código</span><b>GitHub</b><span>Guardamos la web y los datos de cada evento.</span></div><div class="enlace" aria-hidden="true"></div>
-          <div class="nodo"><span class="et">Hosting</span><b>AWS Amplify</b><span>Sirve la web estática.</span></div><div class="enlace" aria-hidden="true"></div>
+          <div class="nodo"><span class="et">Código</span><b>GitHub</b><span>Guardamos y revisamos el código de la web.</span></div><div class="enlace" aria-hidden="true"></div>
+          <div class="nodo"><span class="et">Hosting</span><b>AWS Amplify</b><span>Sirve la portada y el catálogo público.</span></div><div class="enlace" aria-hidden="true"></div>
           <div class="nodo"><span class="et">Red global</span><b>HTTPS</b><span>Entrega segura incluida en el hosting.</span></div><div class="enlace" aria-hidden="true"></div>
           <div class="nodo es-tu"><span class="et">Destino</span><b id="destino">Tu computadora</b><span>Te inscribes sin salir de la página.</span></div>
         </div>
         <p class="flujo-rot">Así publicamos un cambio</p>
-        <div class="flujo-fila deploy">
-          <div class="nodo"><span class="et">Nosotros</span><b>Pull request</b><span>Revisamos el cambio en GitHub.</span></div><div class="enlace" aria-hidden="true"></div>
-          <div class="nodo"><span class="et">Publicación</span><b>Rama main</b><span>El equipo aprueba la versión antes de fusionar.</span></div><div class="enlace" aria-hidden="true"></div>
+        <div class="flujo-fila">
+          <div class="nodo"><span class="et">Nosotros</span><b>Pull request</b><span>Revisamos los cambios de código en GitHub.</span></div><div class="enlace" aria-hidden="true"></div>
+          <div class="nodo"><span class="et">Publicación</span><b>AWS Amplify</b><span>El equipo aprueba cada despliegue de código.</span></div><div class="enlace" aria-hidden="true"></div>
           <div class="nodo"><span class="et">Infraestructura</span><b>Amplify Console</b><span>Construye y despliega la web estática.</span></div><div class="enlace" aria-hidden="true"></div>
           <div class="nodo es-tu"><span class="et">En línea</span><b>Nueva versión</b><span>Lista en minutos.</span></div>
         </div>
       </div>
       <div class="como-pie">
         <div>
-          <p class="pulso-aws" id="pulso-aws">La agenda se guarda en GitHub y la inscripción se carga desde Luma.</p>
+          <p class="pulso-aws">Los organizadores publican eventos y proyectos sin cambiar el código ni desplegar de nuevo. Si la agenda falla, todavía puedes contactar a la comunidad.</p>
           <div class="aws-acc">
-            <a class="btn btn-blanco" href="#" data-link="github"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> Ver el código en GitHub <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-blanco" href="https://github.com/cumulo-upds/pagina-web-principal" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> Ver el código en GitHub <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="btn btn-linea" href="#eventos">Aprende a hacerlo en un taller</a>
           </div>
-          <p class="letra-chica">Cúmulo es una comunidad estudiantil independiente: no está afiliada a Amazon Web Services ni cuenta con su patrocinio.</p>
         </div>
-        <aside class="factura" aria-label="Costo estimado del mes">
-          <h3><span>Costos del sitio estático</span><span>AWS</span></h3>
-          <ul>
-            <li><b>Alojamiento</b><span>AWS Amplify sirve el HTML, las imágenes y la agenda.</span><em>Según uso</em></li>
-            <li><b>HTTPS</b><span>Entrega segura incluida en el alojamiento.</span><em>Incluido</em></li>
+        <aside class="factura" aria-labelledby="titulo-factura">
+          <h3><span id="titulo-factura">Costo mensual estimado en AWS</span><span>Amplify Basic</span></h3>
+          <ul role="list">
+            <li><b>Alojamiento</b><span>Publica la web y la entrega con conexión segura (HTTPS).</span><span class="incluido">Incluido</span></li>
+            <li><b>Base de datos (PostgreSQL)</b><span>Guarda eventos y proyectos.</span><span class="incluido">Incluido</span></li>
+            <li><b>Acceso de organizadores</b><span>Permite iniciar sesión en el panel.</span><span class="incluido">Incluido</span></li>
+            <li><b>API de datos</b><span>Conecta la web y el panel con la base de datos.</span><span class="incluido">Incluido</span></li>
           </ul>
-          <p class="total"><span>Base de datos y servidores propios</span><strong>$0,00</strong></p>
-          <small>Esta versión no usa base de datos ni servidores propios. El costo del hosting depende del plan y del uso. GitHub y Luma son herramientas externas a AWS.</small>
+          <p class="total"><span>Total estimado</span><strong>$0,00</strong></p>
+          <p><small><b>Herramientas fuera de AWS:</b> GitHub guarda el código y Luma gestiona las inscripciones.</small></p>
+          <p><small>En Amplify Basic, si agotas una cuota, la parte afectada se pausa en lugar de generar un cargo extra. Otros servicios de AWS pueden cobrarse aparte. <a href="https://aws.amazon.com/amplify/pricing/">Precios y límites de Amplify</a>.</small></p>
+          <p><small>Si quieres publicar tu primer proyecto en la nube, puedes tomar esta web como ejemplo. El costo de tu proyecto dependerá de cuánto uses cada servicio.</small></p>
         </aside>
       </div>
     </div>
@@ -662,7 +683,7 @@ p{margin:0}
       </div>
       <div>
         <h4>Navegar</h4>
-        <ul><li><a href="#eventos">Eventos</a></li><li><a href="#que-hacemos">Qué hacemos</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#como-funciona">Cómo funciona</a></li></ul>
+        <ul><li><a href="#eventos">Eventos</a></li><li><a href="#que-hacemos">Qué hacemos</a></li><li><a href="#laboratorio">Laboratorio</a></li><li><a href="#preguntas">Preguntas</a></li><li><a href="#como-funciona">Cómo funciona</a></li></ul>
       </div>
       <div>
         <h4>Canales</h4>
@@ -671,12 +692,14 @@ p{margin:0}
     </div>
     <div class="pie-base">
       <span>© <span id="anio">2026</span> Cúmulo — Comunidad Cloud UPDS Cochabamba</span>
-      <span>Comunidad estudiantil independiente. AWS es una marca de Amazon.com, Inc. o sus filiales.</span>
+      <span>AWS es una marca de Amazon.com, Inc. o sus filiales.</span>
     </div>
   </div>
 </footer>
 
 <button class="arriba" id="arriba" type="button" aria-label="Volver arriba" title="Volver arriba"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-<script src="assets/main.js?v=portada-estatica-1" defer></script>
+<script src="/backend-config.js" defer></script>
+<script src="assets/public-feed.js" defer></script>
+<script src="assets/main.js" defer></script>
 </body>
 </html>

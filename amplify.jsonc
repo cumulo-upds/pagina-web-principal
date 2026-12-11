@@ -3,6 +3,23 @@
   "deploy": {
     "install": "npm ci",
     "build": "npm run build:amplify",
-    "output_directory": "dist"
-  }
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "database": { "maxBackendCapacityUnits": 1 },
+    "auth": {
+      "appName": "Cumulo",
+      "emailAndPassword": {
+        "enabled": true,
+        "disableSignUp": true,
+        "requireEmailVerification": true,
+        "minPasswordLength": 12,
+        "resetPasswordTokenExpiresIn": 1800
+      },
+      "session": { "expiresIn": 28800 },
+      "rateLimit": { "enabled": true },
+      "plugins": { "twoFactor": { "enabled": false } }
+    }
+  },
+  "env": { "preview": {}, "production": {} }
 }
