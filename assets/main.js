@@ -35,7 +35,6 @@ window.CUMULO_CONFIG = {
   var fNum = fmt({ day: "numeric" });
   var fMes = fmt({ month: "short" });
   var fReloj = fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-  var fH = fmt({ hour: "numeric", hour12: false });
   function mes(d) { return fMes.format(d).replace(".", "").toUpperCase(); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
@@ -53,15 +52,8 @@ window.CUMULO_CONFIG = {
     } else { (a.closest("li") || a).hidden = true; }
   });
 
-  /* ---------- 2. cielo de Cochabamba según la hora */
+  /* ---------- 2. nubes de fondo */
   var hero = q("#inicio");
-  function horaCbba() { var h = parseInt(fH.format(new Date()), 10); return isNaN(h) ? 21 : h % 24; }
-  function cielo() {
-    var h = horaCbba();
-    var s = (h >= 19 || h < 5) ? "noche" : h < 8 ? "amanecer" : h < 17 ? "dia" : "atardecer";
-    if (hero && hero.getAttribute("data-sky") !== s) hero.setAttribute("data-sky", s);
-  }
-  cielo();
 
   if (hero && !reduce && Element.prototype.getAnimations) {
     var nubesFondo = qa('.cielo .drift', hero);
@@ -253,7 +245,7 @@ window.CUMULO_CONFIG = {
     });
   }
   setInterval(tic, 1000);
-  setInterval(cielo, 60000);
+  if (window.CUMULO_ACTUALIZAR_CIELO) setInterval(window.CUMULO_ACTUALIZAR_CIELO, 60000);
   tic();
 
   /* ---------- 5. equipo */
