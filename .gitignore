@@ -32,7 +32,8 @@ credentials
 *.pfx
 .npmrc
 
-# Kilo y materiales privados del taller
+# Kiro, Kilo y materiales privados del taller
+/.kiro/
 /.kilo/
 !/AGENTS.md
 /_taller-17dic/
