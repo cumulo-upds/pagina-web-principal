@@ -56,15 +56,28 @@ p{margin:0}
 .btn-blanco:hover{background:var(--lavanda)}
 .btn-linea{border-color:rgba(255,255,255,.3);color:#fff}
 .btn-linea:hover{border-color:#fff}
+.btn-eventos svg,.btn-eventos:hover svg{width:27px;height:24px;transform:none;flex:none;overflow:visible}
+.btn-eventos:active{background:var(--morado-d);transform:none}
+.confeti path{stroke:var(--lavanda)}
+.confeti path:nth-child(2){stroke:var(--celeste)}
+@media (prefers-reduced-motion:no-preference){
+  .confeti path{animation:confeti-entrada .58s ease-out,var(--confeti-interaccion,none) .58s ease-out}
+  .confeti path:first-child{--x:-3px;--y:-3px}
+  .confeti path:nth-child(2){--x:1px;--y:-4px}
+  .confeti path:last-child{--x:4px;--y:-1px}
+  .btn-eventos:focus-visible{--confeti-interaccion:confeti-saludo}
+  @media (hover:hover){.btn-eventos:hover{--confeti-interaccion:confeti-saludo}}
+  @keyframes confeti-entrada{45%{transform:translate(var(--x),var(--y));opacity:.65}}
+  @keyframes confeti-saludo{45%{transform:translate(var(--x),var(--y));opacity:.65}}
+}
 .btn-oscuro{background:var(--noche);color:#fff}
 .btn-oscuro:hover{background:var(--morado-d)}
 .btn-linea-o{border-color:#CFCAE2;color:var(--noche)}
 .btn-linea-o:hover{border-color:var(--noche)}
 
 /* cabecera */
-.cab{position:fixed;inset:0 0 auto 0;z-index:60;transition:background-color .25s ease,border-color .25s ease;border-bottom:1px solid transparent}
-.cab.solida{background:var(--noche);border-bottom-color:var(--linea)}
-.cab-in{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.cab{--cab-altura:72px;position:fixed;inset:0 0 auto 0;z-index:60;background:var(--noche);border-bottom:1px solid var(--linea)}
+.cab-in{height:var(--cab-altura);display:flex;align-items:center;justify-content:space-between;gap:20px}
 .marca img{height:36px;width:auto}
 .nav{display:flex;align-items:center;gap:4px}
 .nav a{text-decoration:none;color:var(--sobre);font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;transition:color .15s ease}
@@ -85,6 +98,11 @@ p{margin:0}
 .drift.g1{color:#2A3166;opacity:.85}.drift.g2{color:#323A78;opacity:.6}.drift.g3{color:#3A2F7C;opacity:.5}
 .hero[data-sky="dia"] .drift{color:#5D74BF;opacity:.45}
 @keyframes deriva{from{transform:translateX(-30vw)}to{transform:translateX(125vw)}}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .hero .drift{transition:opacity .35s ease-out}
+  .hero:not(.nubes-listas) .drift{opacity:0}
+  @starting-style{.hero.nubes-listas .drift{opacity:0}}
+}
 
 .skyline{position:absolute;left:0;right:0;bottom:0;height:clamp(230px,40vh,430px);z-index:-1;overflow:hidden;background:linear-gradient(to bottom,transparent 87.4%,var(--tinta) 87.4%)}
 .capa{position:absolute;left:0;bottom:0;height:100%;width:auto;min-width:100%;max-width:none;aspect-ratio:var(--valle-ancho,4800)/420}
@@ -184,6 +202,8 @@ p{margin:0}
 .estado{display:flex;align-items:center;gap:10px;margin:0 0 26px;font-family:var(--mono);font-size:13.5px;letter-spacing:.05em;color:#5B6079}
 .estado .vivo{margin-right:0}
 .estado.local .vivo{background:#B9B3DC;animation:none}
+#estado:has(#estado-txt:empty){margin-bottom:0}
+#estado:has(#estado-txt:empty) .vivo{display:none}
 .destacado{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#fff;border-radius:28px;overflow:hidden;border:1px solid var(--separador)}
 .destacado .medio{position:relative;min-height:380px;background:var(--noche)}
 .destacado .medio img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -228,6 +248,8 @@ p{margin:0}
 .dl-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
 .dl-marco:focus-within{outline:3px solid var(--celeste);outline-offset:3px}
 .dl-carga{position:absolute;inset:0;display:grid;place-items:center;color:#6B7186;font-size:15px}
+.dl-carga-con-marco{z-index:1;pointer-events:none;place-content:center;gap:14px;padding:24px;background:#F7F5FB;text-align:center;color:#5B6079}
+.dl-carga-con-marco .trazo{width:min(180px,100%);height:.65em;border-radius:8px;background:#E9E3F4}
 .dl-abrir{align-self:flex-start;padding:14px 18px;min-height:44px}
 .dl :focus-visible{outline-color:var(--celeste)}
 .lista-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px}
@@ -273,6 +295,22 @@ p{margin:0}
 .laboratorio-grid:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:32px}
 .laboratorio-estado{margin-top:32px}
 .proyecto{background:#fff;border:1px solid var(--separador);border-radius:22px;padding:22px;overflow-wrap:anywhere}
+.esqueleto{display:none}
+[aria-busy="true"]>.esqueleto{display:grid}
+.esqueleto .trazo{display:block;width:var(--largo,100%);height:1em;margin:0;border-radius:8px;background:var(--tono,#E9E3F4)}
+.esqueleto .trazo-corto{--largo:34%}
+.esqueleto h3.trazo{--largo:78%;height:1.1em}
+.esqueleto.dl{--tono:#3B4162;min-height:420px}
+.esqueleto .dl-info{justify-content:center}
+.esqueleto .dl-marco{height:auto;min-height:200px;align-self:stretch}
+.esqueleto.proyecto{align-content:start;gap:12px}
+@media (prefers-reduced-motion:no-preference){
+  :is(.esqueleto,.dl-carga-con-marco) .trazo{background-image:linear-gradient(110deg,transparent,color-mix(in oklab,var(--tono,#E9E3F4),white 24%),transparent);background-size:220% 100%;animation:brillo-carga 1.8s linear infinite}
+  @keyframes brillo-carga{from{background-position:120% 0}to{background-position:-100% 0}}
+}
+@media (forced-colors:active){:is(.esqueleto,.dl-carga-con-marco) .trazo{forced-color-adjust:none;background:GrayText;animation:none}}
+@media (scripting:none){[aria-busy="true"]>.esqueleto,#proyectos[aria-busy="true"],#estado{display:none}}
+.vista-editorial [aria-busy="true"]>.esqueleto,.vista-editorial #proyectos[aria-busy="true"]{display:none}
 .proyecto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:16px}
 .proyecto h3{margin:0;color:var(--noche)}
 .proyecto h3 a{color:var(--morado-d);text-underline-offset:.2em}
@@ -399,8 +437,9 @@ p{margin:0}
     .upds-in{grid-template-columns:1fr;gap:14px}
   }
 @media (max-width:860px){
+  .cab{position:sticky;margin-bottom:calc(-1 * (var(--cab-altura) + 1px))}
   .menu-btn{display:block}
-  .nav{position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;padding:12px 24px 24px;background:var(--noche);border-bottom:1px solid var(--linea);display:none}
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;padding:12px 24px 24px;background:var(--noche);border-bottom:1px solid var(--linea);display:none}
   .nav.abierta{display:flex}
   .nav a{padding:14px 8px;font-size:17px}
   .nav .btn{margin:10px 0 0;justify-content:center}
@@ -410,10 +449,27 @@ p{margin:0}
 @media (max-width:560px){
   .wrap{width:min(100% - 36px,var(--ancho))}
   .hero h1{font-size:clamp(40px,11.5vw,56px)}
-  .acciones .btn{width:100%;justify-content:center}
   .destacado .info{padding:28px 24px}
   .cuenta b{font-size:24px}
       }
+@media (max-width:560px), (max-width:860px) and (max-height:500px) and (pointer:coarse){
+  .hero-in{padding-block:102px clamp(168px,26svh,230px)}
+  .acciones,.redes{margin-top:22px}
+  .acciones,.redes ul{gap:8px}
+  .acciones .btn{min-height:44px;padding:10px 16px;justify-content:center;white-space:normal;text-align:center}
+  .redes>p{margin-bottom:10px}
+  .redes ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12rem,calc((100% - 8px)/2))),1fr))}
+  .redes a{min-height:44px;gap:8px;padding:7px 9px;overflow-wrap:break-word}
+  .redes a>span:last-child{min-width:0}
+  .redes .ic{width:32px;height:32px}
+  .redes .ic svg{width:18px;height:18px}
+  .upds-in{display:flex;flex-wrap:wrap;gap:6px 12px;padding-block:12px}
+  .upds img{height:29px}
+  .upds p{flex:1 1 16rem;min-width:0;margin:0;overflow-wrap:break-word}
+  .sec{padding:56px 0}
+  .nav{max-height:calc(100dvh - var(--cab-altura));overflow-y:auto}
+}
+@media (max-width:560px){.acciones .btn{width:100%}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .drift,.lluvia{display:none}
@@ -532,7 +588,13 @@ p{margin:0}
         <p class="lead"><b>Cúmulo</b> es la comunidad de estudiantes de la UPDS Cochabamba que aprende cloud computing construyendo: charlas, talleres y proyectos reales en AWS y otras nubes.</p>
         <div class="acciones">
           <a class="btn btn-blanco" href="#redes" data-link="whatsapp" data-missing="#redes">Súmate a Cúmulo <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn-linea" href="#eventos">Ver próximos eventos</a>
+          <a class="btn btn-linea btn-eventos" href="#eventos">
+            <svg viewBox="0 0 27 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="16" height="15" rx="2.5"/><path d="M2 12h16M6 5v4m8-4v4m-8 7h2m4 0h2m-8 3h2"/>
+              <g class="confeti"><path d="m18 4-1-2"/><path d="m22 5 1-2"/><path d="m23 9 2-.5"/></g>
+            </svg>
+            Ver próximos eventos
+          </a>
           <a class="btn btn-linea" href="#laboratorio">Visitar el laboratorio</a>
         </div>
         <div class="redes" id="redes">
@@ -556,17 +618,22 @@ p{margin:0}
   <section class="upds" aria-label="Universidad">
     <div class="wrap upds-in">
       <img src="assets/upds-blanco.png" alt="UPDS — Universidad Privada Domingo Savio" width="156" height="40">
-      <p>Somos una comunidad de estudiantes de la <b>Universidad Privada Domingo Savio, sede Cochabamba</b>. Nacimos en sus aulas para aprender juntos a construir en la nube.</p>
+      <p>Somos una comunidad de estudiantes de la <b>Universidad Privada Domingo Savio, sede Cochabamba</b>.</p>
     </div>
   </section>
 
   <section class="sec claro" id="eventos" aria-labelledby="t-eventos">
     <div class="wrap">
       <div class="ev-cab">
-        <h2 class="h2" id="t-eventos">Lo que viene en Cúmulo.</h2>
+        <h2 class="h2" id="t-eventos">Próximos eventos en Cúmulo</h2>
       </div>
-      <p class="estado" id="estado" hidden><span class="vivo" aria-hidden="true"></span><span id="estado-txt">Cargando eventos…</span></p>
-      <div id="vitrina" aria-live="polite"></div>
+      <p class="estado" id="estado" role="status"><span class="vivo" aria-hidden="true"></span><span id="estado-txt">Cargando eventos…</span></p>
+      <div id="vitrina" aria-live="polite" aria-busy="true">
+        <article class="dl esqueleto" aria-hidden="true">
+          <div class="dl-info"><p class="trazo trazo-corto"></p><h3 class="trazo"></h3><p class="trazo"></p><p class="trazo trazo-corto"></p></div>
+          <div class="dl-embed"><div class="dl-marco trazo"></div></div>
+        </article>
+      </div>
       <noscript><p class="vacio">Activa JavaScript para consultar la agenda de eventos.</p></noscript>
       <div class="ev-ctl">
         <a data-link="luma" hidden>Ver todo en Luma <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -595,7 +662,10 @@ p{margin:0}
     <div class="wrap">
       <h2 class="h2" id="t-laboratorio">Laboratorio de Cúmulo.</h2>
       <p class="bajada">Una vitrina para los proyectos que construimos en talleres y en equipo. Cada ficha enlaza al código en GitHub.</p>
-      <div class="laboratorio-grid" id="proyectos"></div>
+      <div class="laboratorio-grid" id="proyectos" aria-busy="true">
+        <article class="proyecto esqueleto" aria-hidden="true"><h3 class="trazo"></h3><p class="trazo"></p><p class="trazo trazo-corto"></p></article>
+        <article class="proyecto esqueleto" aria-hidden="true"><h3 class="trazo"></h3><p class="trazo"></p><p class="trazo trazo-corto"></p></article>
+      </div>
       <div class="vacio laboratorio-estado">
         <p id="proyectos-estado" role="status"></p>
         <noscript><p>Activa JavaScript para consultar el catálogo de proyectos.</p></noscript>
@@ -615,6 +685,7 @@ p{margin:0}
     <div class="wrap">
       <h2 class="h2" id="t-faq">Lo que suelen preguntarnos.</h2>
       <div class="faq">
+        <details><summary>¿Quiénes somos nosotros?</summary><p>Somos <strong>Marcelo Sivila</strong> y <strong>Adam Velasco</strong>, dos estudiantes de Ingeniería de Sistemas de la UPDS Cochabamba que impulsamos Cúmulo. Organizamos charlas y talleres y construimos proyectos con otros estudiantes para aprender sobre la nube. También queremos que más comunidades estudiantiles nazcan y crezcan dentro de la universidad.</p></details>
         <details><summary>¿Necesito saber programar?</summary><p>No. Empezamos desde lo básico y cada actividad dice para qué nivel es. Si ya programas, también hay retos y proyectos para ti.</p></details>
         <details><summary>¿Cuánto cuesta?</summary><p>Nada. Participar en Cúmulo es gratis.</p></details>
         <details><summary>¿Quién puede participar?</summary><p>Estudiantes de la UPDS Cochabamba de cualquier carrera. Si eres de otra universidad y te interesa, escríbenos.</p></details>
