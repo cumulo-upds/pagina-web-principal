@@ -1,43 +1,58 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import { readResult } from './backend';
-import { buildDraft, eventFields, formValues, parseLuma, previewReady, projectFields, toBoliviaInput } from './editorial.mjs';
+import { buildDraft, buildPreview, eventFields, formValues, parseLuma, previewReady, projectFields, toBoliviaInput } from './editorial.mjs';
 import styles from './admin.module.css';
 
-const label = { event: 'Evento', project: 'Proyecto' };
+const sections = { event: 'Eventos', project: 'Laboratorio' };
+const newLabel = { event: 'Nuevo evento', project: 'Nuevo proyecto' };
 const when = value => toBoliviaInput(value).replace('T', ' ').slice(0, 16);
 const title = row => row.kind === 'event' ? row.data.title : row.data.nombre;
+const publication = row => !row?.published ? 'Borrador' : row.published_version === row.version ? 'Publicado' : 'Cambios sin publicar';
 const recordOk = row => row && row.id && ['event', 'project'].includes(row.kind) && Number.isInteger(row.version) && row.data && typeof row.published === 'boolean';
 
-function Preview({ snapshot, close }) {
+function Preview({ kind, values, clock, setClock }) {
   const iframe = useRef(null);
   const [listening, setListening] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [handshake, setHandshake] = useState(0);
   const [timedOut, setTimedOut] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [validation, setValidation] = useState({ error: '', warning: '' });
+  const deferredValues = useDeferredValue(values);
   useEffect(() => {
     const origin = location.origin;
+    const timer = setTimeout(() => setTimedOut(true), 10000);
     function receive(event) {
-      const target = iframe.current?.contentWindow;
-      if (previewReady(event, target, origin)) {
+      if (previewReady(event, iframe.current?.contentWindow, origin)) {
         clearTimeout(timer);
-        setReady(true);
+        setHandshake(count => count + 1);
         setTimedOut(false);
-        const { kind, data, now } = snapshot;
-        target.postMessage({ type: 'cumulo:editorial-preview', kind, data, now }, origin);
       }
     }
     window.addEventListener('message', receive);
     setListening(true);
-    const timer = setTimeout(() => setTimedOut(true), 10000);
     return () => { clearTimeout(timer); window.removeEventListener('message', receive); };
-  }, [snapshot]);
+  }, [attempt]);
 
-  return <section className={styles.preview} aria-labelledby="preview-heading">
-    <div className={styles.split}><div><h2 id="preview-heading">Vista previa privada</h2><p>No publica cambios. Las acciones y el contenido externo están desactivados.</p></div><button type="button" onClick={close}>Cerrar vista previa</button></div>
-    {!ready && <p role="status">{timedOut ? 'No se pudo iniciar la vista previa. Ciérrala e inténtalo de nuevo.' : 'Cargando vista previa…'}</p>}
-    {listening && <iframe ref={iframe} title="Vista previa de la portada de Cúmulo" src="/?editorial-preview=1" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" />}
-  </section>;
+  useEffect(() => {
+    let snapshot = { data: null, now: null };
+    let error = '';
+    try { snapshot = buildPreview(kind, deferredValues, clock); }
+    catch (failure) { error = failure.message; }
+    setValidation({ error, warning: snapshot.warning });
+    if (handshake) iframe.current?.contentWindow?.postMessage({ type: 'cumulo:editorial-preview', kind, data: snapshot.data, now: snapshot.now }, location.origin);
+  }, [kind, deferredValues, clock, handshake]);
+
+  return <>
+    <h3 id="preview-heading">Vista previa privada</h3>
+    <p className={styles.hint}>Se actualiza al editar, sin guardar. Los enlaces y el contenido externo están desactivados.</p>
+    {kind === 'event' && <div className={styles.field}><label htmlFor="preview-clock">Reloj de la vista previa</label><select id="preview-clock" value={clock} onChange={event => setClock(event.target.value)}><option value="actual">Hora actual</option><option value="upcoming">Antes del inicio</option><option value="active">En curso</option><option value="past">Después del final</option></select></div>}
+    {validation.error ? <p className={styles.hint}>Para ver la ficha: {validation.error}</p> : validation.warning && <p className={styles.hint}>{validation.warning}</p>}
+    {!validation.error && !handshake && <p role="status">{timedOut ? 'No se pudo iniciar la vista previa.' : 'Cargando vista previa…'}</p>}
+    {timedOut && <button type="button" onClick={() => { setTimedOut(false); setAttempt(count => count + 1); }}>Reintentar vista previa</button>}
+    {listening && <iframe key={attempt} ref={iframe} hidden={Boolean(validation.error || !handshake)} title="Vista previa de la portada de Cúmulo" src="/?editorial-preview=1" sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" />}
+  </>;
 }
 
 function download(name, data) {
@@ -54,6 +69,8 @@ export default function Editor({ backend, signOut, accessLost }) {
   const [rows, setRows] = useState(null);
   const [record, setRecord] = useState(null);
   const [kind, setKind] = useState(null);
+  const [section, setSection] = useState('event');
+  const [showPreview, setShowPreview] = useState(false);
   const [values, setValues] = useState({});
   const [initial, setInitial] = useState({});
   const [busy, setBusy] = useState('');
@@ -62,14 +79,22 @@ export default function Editor({ backend, signOut, accessLost }) {
   const [invalid, setInvalid] = useState('');
   const [review, setReview] = useState(false);
   const [action, setAction] = useState(null);
-  const [snapshot, setSnapshot] = useState(null);
   const [clock, setClock] = useState('actual');
   const running = useRef(false);
   const dialog = useRef(null);
   const form = useRef(null);
+  const listHeading = useRef(null);
+  const editHeading = useRef(null);
+  const nextFocus = useRef(null);
   const dirty = JSON.stringify(values) !== JSON.stringify(initial);
   const latest = record && rows?.find(row => row.id === record.id);
   const stale = Boolean(record && !review && (!latest || latest.version !== record.version));
+  const entries = rows?.filter(row => row.kind === section);
+
+  useEffect(() => {
+    nextFocus.current?.current?.focus();
+    nextFocus.current = null;
+  });
 
   useEffect(() => {
     if (!dirty) return;
@@ -118,8 +143,9 @@ export default function Editor({ backend, signOut, accessLost }) {
   useEffect(() => { void refresh(); }, []);
 
   function select(nextKind, row = null, force = false) {
-    if (!force && dirty && !window.confirm('Hay cambios sin guardar. ¿Quieres descartarlos?')) return;
-    const fields = formValues(nextKind, row);
+    if (!force && dirty && !window.confirm('Hay cambios sin guardar. ¿Quieres descartarlos?')) return false;
+    const fields = nextKind ? formValues(nextKind, row) : {};
+    form.current?.elements[invalid]?.setCustomValidity('');
     setRecord(row);
     setKind(nextKind);
     setInitial(fields);
@@ -127,8 +153,12 @@ export default function Editor({ backend, signOut, accessLost }) {
     setInvalid('');
     setFault('');
     setNotice('');
-    setSnapshot(null);
-    setClock('actual');
+    if (!force) {
+      setShowPreview(false);
+      setClock('actual');
+      nextFocus.current = nextKind ? editHeading : listHeading;
+    }
+    return true;
   }
 
   function change(name, value) {
@@ -238,18 +268,6 @@ export default function Editor({ backend, signOut, accessLost }) {
     }
   }
 
-  function renderPreview() {
-    setFault('');
-    const data = draft();
-    if (!data) return;
-    const now = kind === 'project' || clock === 'actual' ? Date.now() : {
-      upcoming: Date.parse(data.start) - 3600000,
-      active: Date.parse(data.start),
-      past: Date.parse(data.end) + 1000,
-    }[clock];
-    setSnapshot(previous => ({ kind, data, now, revision: (previous?.revision ?? 0) + 1 }));
-  }
-
   function promptAction(command) {
     if (busy || dirty || review || stale || !record) return;
     setAction(command);
@@ -257,30 +275,48 @@ export default function Editor({ backend, signOut, accessLost }) {
   }
 
   return <>
+    <div className={styles.editor}>
     <div className={styles.split}>
-      <div><h1>Eventos y Laboratorio</h1><p>Guarda en privado, revisa la portada y decide cuándo publicar.</p></div>
+      <h1>Edición de contenido</h1>
       <button type="button" disabled={Boolean(busy)} onClick={() => { if (!dirty || window.confirm('Hay cambios sin guardar. ¿Quieres cerrar la sesión y descartarlos?')) signOut(); }}>Cerrar sesión</button>
     </div>
+    <nav aria-label="Secciones editoriales" className={styles.switches}>
+      {Object.entries(sections).map(([key, name]) => <button key={key} type="button" aria-pressed={section === key} disabled={Boolean(busy)} onClick={() => {
+        if (section !== key && select(null)) setSection(key);
+      }}>{name}</button>)}
+    </nav>
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     {fault && <p role="alert" className={styles.error}>{fault}</p>}
-    <div className={styles.workspace}>
+    <div className={styles.workspace} data-editing={Boolean(kind)}>
       <aside className={styles.index} aria-labelledby="list-heading">
-        <div className={styles.split}><h2 id="list-heading">Contenido</h2><button type="button" disabled={Boolean(busy)} onClick={refresh}>{busy === 'list' ? 'Cargando…' : 'Actualizar lista'}</button></div>
+        <h2 id="list-heading" ref={listHeading} tabIndex={-1}>{sections[section]}</h2>
+        <div className={styles.actions}>
+          <button type="button" className={styles.primary} disabled={!rows || Boolean(busy || review)} onClick={() => select(section)}>{newLabel[section]}</button>
+          <button type="button" disabled={Boolean(busy)} onClick={refresh}>{busy === 'list' ? 'Cargando…' : 'Actualizar lista'}</button>
+        </div>
         {!rows ? <p role="status">{busy === 'list' || !fault ? 'Cargando borradores…' : 'La lista no está disponible.'}</p> : <>
-          <div className={styles.actions}><button type="button" disabled={Boolean(busy || review)} onClick={() => select('event')}>Nuevo evento</button><button type="button" disabled={Boolean(busy || review)} onClick={() => select('project')}>Nuevo proyecto</button></div>
-          {!rows.length && <p>Todavía no hay fichas. Crea un evento o un proyecto para empezar.</p>}
-          {['event', 'project'].map(section => {
-            const entries = rows.filter(row => row.kind === section);
-            return entries.length > 0 && <section key={section}><h3>{section === 'event' ? 'Eventos' : 'Proyectos'}</h3><ul>{entries.map(row => <li key={row.id}><button type="button" disabled={Boolean(busy || review)} aria-current={row.id === record?.id ? 'true' : undefined} onClick={() => select(row.kind, row)}><strong>{title(row)}</strong><small>{row.published ? 'En portada' : 'Solo borrador'} · v{row.version}</small></button></li>)}</ul></section>;
-          })}
+          {entries.length === 0 ? <p>Todavía no hay {section === 'event' ? 'eventos' : 'proyectos'}. Crea una ficha para empezar.</p> :
+            <ul>{entries.map(row => <li key={row.id}><button type="button" disabled={Boolean(busy || review)} aria-current={row.id === record?.id ? 'true' : undefined} onClick={() => select(row.kind, row)}><strong>{title(row)}</strong><small>{publication(row)} · v{row.version}</small></button></li>)}</ul>}
           <details><summary>Copias de contenido</summary><p>Descarga la portada publicada o una copia privada que se puede restaurar como borradores. No incluye versiones publicadas ni ediciones sin guardar.</p><div className={styles.actions}><button type="button" disabled={Boolean(busy)} onClick={() => exportData(false)}>Exportar portada</button><button type="button" disabled={Boolean(busy)} onClick={() => exportData(true)}>Exportar borradores privados</button></div></details>
         </>}
       </aside>
-      {!kind ? <section className={styles.edit}><h2>Elige qué editar</h2><p>Abre una ficha de la lista, o crea una nueva. Guardar no cambia lo que se ve en la portada.</p></section> :
+      {!kind ? <section className={`${styles.edit} ${styles.placeholder}`}><h2>Elige qué editar</h2><p>Abre una ficha de la lista, o crea una nueva. Guardar no cambia lo que se ve en la portada.</p></section> :
         <section className={styles.edit} aria-labelledby="edit-heading">
-          <h2 id="edit-heading">{record ? label[kind] : kind === 'event' ? 'Nuevo evento' : 'Nuevo proyecto'}</h2>
-          <p>{record ? (record.published ? `En portada desde ${when(record.published_at)} (Cochabamba). Borrador v${record.version}.` : `Solo borrador · v${record.version}.`) : 'Aún no guardado.'} {dirty && 'Hay cambios sin guardar.'}</p>
-          {stale && <div className={styles.error}><p role="alert">El registro cambió. Tu formulario sigue aquí; compara antes de descartar tu edición.</p>{latest && <><details><summary>Ver borrador actual (v{latest.version})</summary><pre>{JSON.stringify(latest.data, null, 2)}</pre></details><button type="button" onClick={() => select(kind, latest)}>Abrir borrador actual</button></>}</div>}
+          <button type="button" className={styles.back} disabled={Boolean(busy)} onClick={() => select(null)}>Volver a {sections[kind]}</button>
+          <h2 id="edit-heading" ref={editHeading} tabIndex={-1}>{record ? title(record) : newLabel[kind]}</h2>
+          <p className={styles.recordState}><strong>{publication(record)}</strong> · {record ? `Ficha v${record.version}` : 'Aún no guardado'}{record?.published && ` · Versión publicada v${record.published_version} (${when(record.published_at)}, Cochabamba)`}{dirty && ' · Hay cambios sin guardar'}</p>
+          {(review || stale) && <div className={styles.error}>
+            {review ? <button type="button" disabled={Boolean(busy)} onClick={refresh}>Actualizar lista para comparar</button> : <>
+              <p role="alert">El registro cambió. Tu formulario sigue aquí; compara antes de descartar tu edición.</p>
+              {latest && <><details><summary>Ver borrador actual (v{latest.version})</summary><pre>{JSON.stringify(latest.data, null, 2)}</pre></details><button type="button" onClick={() => select(kind, latest)}>Abrir borrador actual</button></>}
+            </>}
+          </div>}
+          <div className={`${styles.switches} ${styles.viewSwitch}`} role="group" aria-label="Vista de la ficha">
+            <button type="button" aria-pressed={!showPreview} aria-controls="edit-fields" onClick={() => setShowPreview(false)}>Editar</button>
+            <button type="button" aria-pressed={showPreview} aria-controls="preview-panel" onClick={() => setShowPreview(true)}>Vista previa</button>
+          </div>
+          <div className={styles.panes} data-preview={showPreview}>
+          <div id="edit-fields" className={styles.fields}>
           <form ref={form} className={styles.stack} method="post" aria-labelledby="edit-heading" inert={Boolean(busy)} onSubmit={event => { event.preventDefault(); const data = draft(); if (data) void mutate('save', data); }}>
              <p className={styles.hint}>{kind === 'event' ? 'Las fechas usan la hora de Cochabamba (UTC−04:00).' : 'Añade solo proyectos cuya difusión esté aprobada.'} Los campos con * son obligatorios.</p>
             {(kind === 'event' ? eventFields : projectFields).map(({ name, label: fieldLabel, max, required, multiline, type, step, hint }) => {
@@ -295,21 +331,24 @@ export default function Editor({ backend, signOut, accessLost }) {
                  {name === 'luma' && <div><button type="button" disabled={!values.luma?.trim() || Boolean(busy)} onClick={importLuma}>Completar desde Luma</button></div>}
               </div>;
              })}
-            <div className={styles.actions}>
-              <button type="submit" disabled={Boolean(busy || review || stale)} className={styles.primary}>{busy === 'save' ? 'Guardando…' : 'Guardar borrador'}</button>
-              <button type="button" disabled={Boolean(busy)} onClick={renderPreview}>Ver vista previa</button>
-            </div>
+             <div className={styles.actions}>
+               <button type="submit" disabled={Boolean(busy || review || stale)} className={styles.primary}>{busy === 'save' ? 'Guardando…' : 'Guardar borrador'}</button>
+             </div>
           </form>
-          {kind === 'event' && <div className={styles.field}><label htmlFor="preview-clock">Reloj de la vista previa</label><select id="preview-clock" value={clock} onChange={event => { setClock(event.target.value); setSnapshot(null); }}><option value="actual">Hora actual</option><option value="upcoming">Antes del inicio</option><option value="active">En curso</option><option value="past">Después del final</option></select></div>}
-          {snapshot && <Preview key={snapshot.revision} snapshot={snapshot} close={() => setSnapshot(null)} />}
-          <div className={styles.publication}>
+           <div className={styles.publication}>
             <h3>Publicación</h3><p>{!record || dirty ? 'Guarda el borrador antes de publicar o retirar.' : 'Publicar hace visible la versión guardada. Retirar oculta la ficha sin borrar el borrador.'}</p>
             <div className={styles.actions}>
               <button type="button" disabled={Boolean(busy || !record || dirty || review || stale)} onClick={() => promptAction('publish')}>{busy === 'publish' ? 'Publicando…' : 'Publicar'}</button>
               {record?.published && <button type="button" disabled={Boolean(busy || dirty || review || stale)} onClick={() => promptAction('withdraw')}>{busy === 'withdraw' ? 'Retirando…' : 'Retirar de la portada'}</button>}
             </div>
+           </div>
+          </div>
+          <section id="preview-panel" className={styles.preview} aria-labelledby="preview-heading">
+            <Preview kind={kind} values={values} clock={clock} setClock={setClock} />
+          </section>
           </div>
         </section>}
+    </div>
     </div>
     <dialog ref={dialog} aria-labelledby="confirm-heading" onClose={() => setAction(null)}>
       {action && record && <form method="dialog" className={styles.stack} onSubmit={event => {
