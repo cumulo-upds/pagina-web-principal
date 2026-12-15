@@ -63,6 +63,28 @@ window.CUMULO_CONFIG = {
   }
   cielo();
 
+  if (hero && !reduce && Element.prototype.getAnimations) {
+    var nubesFondo = qa('.cielo .drift', hero);
+    var claveNubes = 'cumulo:nubes-fondo:v1';
+    try {
+      var fasesNubes = JSON.parse(sessionStorage.getItem(claveNubes));
+      if (Array.isArray(fasesNubes) && fasesNubes.length === nubesFondo.length) {
+        nubesFondo.forEach(function (nube, i) {
+          var animacion = nube.getAnimations().find(function (a) { return a.animationName === 'deriva'; });
+          if (animacion && Number.isFinite(fasesNubes[i]) && fasesNubes[i] >= 0) animacion.currentTime = fasesNubes[i];
+        });
+      }
+    } catch {} // El cielo también funciona sin almacenamiento de sesión.
+    window.addEventListener('pagehide', function () {
+      var fases = nubesFondo.map(function (nube) {
+        return nube.getAnimations().find(function (a) { return a.animationName === 'deriva'; })?.currentTime ?? null;
+      });
+      if (!fases.some(Number.isFinite)) return;
+      try { sessionStorage.setItem(claveNubes, JSON.stringify(fases)); } catch {}
+    });
+  }
+  hero?.classList.add('nubes-listas');
+
   /* ---------- 3. vitrina de eventos */
   var EVS = [], PAST = [], DESTACADO = null, estadoFeed = "unavailable", previewNow = null;
   var siguienteCambio = Infinity, caducaCopia = Infinity;
@@ -163,7 +185,8 @@ window.CUMULO_CONFIG = {
         (d.instructions ? '<small>' + esc(d.instructions) + '</small>' : '') +
       '</div>' +
        (d.lumaId ? '<div class="dl-embed">' +
-         '<div class="dl-marco"><p class="dl-carga">' + (preview ? 'Aquí se mostrará la inscripción en Luma.' : 'Cargando la inscripción…') + '</p>' +
+         '<div class="dl-marco">' + (preview ? '<p class="dl-carga">Aquí se mostrará la inscripción en Luma.</p>' :
+           '<p class="dl-carga dl-carga-con-marco"><span>Cargando la inscripción…</span><span class="trazo" aria-hidden="true"></span></p>') +
            (preview ? '' : '<iframe src="' + esc(src) + '" title="Inscripción en Luma: ' + esc(d.title) + '" loading="lazy" allow="fullscreen; payment" referrerpolicy="strict-origin-when-cross-origin"></iframe>') +
          '</div>' +
        '</div>' : '') +
@@ -203,6 +226,9 @@ window.CUMULO_CONFIG = {
     }
     var d = prox.find(function (e) { return e.start.getTime() <= ahora; }) || prox[0];
     cont.innerHTML = destacadoLuma(d, d.start.getTime() <= ahora) + lineaFechas(past.concat(prox), ahora);
+    q('.dl-marco iframe', cont)?.addEventListener('load', function () {
+      q('.dl-carga-con-marco', this.parentElement)?.remove();
+    }, { once: true });
     tic();
   }
   function lineaFechas(eventos, ahora) {
@@ -241,8 +267,7 @@ window.CUMULO_CONFIG = {
     }).join("");
   }
 
-  /* ---------- 6. movimiento: parallax, cabecera, menú y volver arriba */
-  var cab = q("#cab");
+  /* ---------- 6. movimiento: parallax, menú y volver arriba */
   var valle = q(".hero .skyline");
   if (valle) {
     var capas = qa(".capa", valle);
@@ -277,7 +302,6 @@ window.CUMULO_CONFIG = {
   var px = 0, sy = 0, pend = false;
   function aplicar() {
     pend = false;
-    if (cab) cab.classList.toggle("solida", window.scrollY > 30);
     if (reduce) return;
     if (nube) nube.style.translate = (px * 14).toFixed(1) + "px " + (sy * -0.12).toFixed(1) + "px";
   }
@@ -402,7 +426,7 @@ window.CUMULO_CONFIG = {
     }
   }
 
-  var proyectos = q("#proyectos"), proyectosEstado = q("#proyectos-estado");
+  var proyectos = q("#proyectos"), proyectosEstado = q("#proyectos-estado"), estadoTexto = q("#estado-txt");
   function pintarProyectos(datos) {
     if (!proyectos || !proyectosEstado) return;
     proyectos.replaceChildren();
@@ -444,10 +468,11 @@ window.CUMULO_CONFIG = {
     EVS = datos.events.map(aEvento).filter(Boolean).sort(function (a, b) { return a.start - b.start; });
     PAST = datos.past.map(aEvento).filter(Boolean);
     pintar(); pintarProyectos(datos.projects);
-    var estado = q('#estado'), texto = q('#estado-txt');
-    if (estado && texto && !preview) {
-      estado.hidden = result.state === 'live';
-      texto.textContent = result.state === 'cached' ? 'Mostrando una copia pública de las ' + fHora.format(result.fetchedAt) + ' (hora de Bolivia).' : 'Contenido temporalmente no disponible.';
+    q('#vitrina')?.setAttribute('aria-busy', 'false');
+    proyectos?.setAttribute('aria-busy', 'false');
+    if (estadoTexto && !preview) {
+      estadoTexto.textContent = result.state === 'cached' ? 'Mostrando una copia pública de las ' + fHora.format(result.fetchedAt) + ' (hora de Bolivia).' :
+        result.state === 'unavailable' ? 'Contenido temporalmente no disponible.' : '';
     }
   }
   if (preview) {
@@ -470,7 +495,9 @@ window.CUMULO_CONFIG = {
     try { storage = window.localStorage; } catch {}
     var snapshot = window.CUMULO_PUBLIC_SNAPSHOT;
     if (snapshot) mostrar({ state: 'live', data: snapshot });
-    else if (window.CumuloPublicFeed) window.CumuloPublicFeed.load(window.CUMULO_BACKEND, window.fetch.bind(window), storage).then(mostrar);
-    else mostrar({ state: 'unavailable' });
+    else if (window.CumuloPublicFeed && window.CUMULO_BACKEND?.url && window.CUMULO_BACKEND?.key) {
+      if (proyectosEstado) proyectosEstado.textContent = 'Cargando proyectos…';
+      window.CumuloPublicFeed.load(window.CUMULO_BACKEND, window.fetch.bind(window), storage).then(mostrar);
+    } else mostrar({ state: 'unavailable' });
   }
 })();
