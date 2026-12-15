@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildDraft, formValues, parseLuma, previewReady, toBoliviaInput } from '../app/admin/editorial.mjs';
+import { buildDraft, buildPreview, formValues, parseLuma, previewReady, toBoliviaInput } from '../app/admin/editorial.mjs';
 
 test('Luma inputs normalize trusted IDs and short links without following redirects', () => {
   const canonical = { lumaId: 'evt-Abc1', url: 'https://luma.com/event/evt-Abc1', mode: 'embed' };
@@ -48,4 +48,22 @@ test('preview-ready is scoped to the live iframe window and exact non-opaque ori
   assert.equal(previewReady({ ...event, origin: `${origin}.evil` }, source, origin), false);
   assert.equal(previewReady({ ...event, origin: 'null' }, source, 'null'), false);
   assert.equal(previewReady({ ...event, data: null }, source, origin), false);
+});
+
+test('live preview renders unsaved content independently of save-only fields', () => {
+  const event = { title: 'Taller de prueba', start: '2026-12-17T18:00', end: '2026-12-17T20:45', luma: 'evt-Fixture', image: 'https://example.test/private.png' };
+  const { data, now, warning } = buildPreview('event', event, 'past');
+  assert.equal(data.title, event.title);
+  assert.equal(now, Date.parse('2026-12-18T00:45:01Z'));
+  assert.match(warning, /lugar/);
+  assert.equal(data.image, undefined);
+  assert.equal(buildPreview('event', event, 'actual').now, null);
+  assert.throws(() => buildPreview('event', { ...event, start: '' }, 'actual'), { field: 'start' });
+  assert.throws(() => buildDraft('event', event), { field: 'location' });
+
+  const repo = { nombre: 'Demo', descripcion: 'Descripción', repo: 'https://github.com/demo/repo', orden: '', imagen: 'https://example.test/private.png' };
+  assert.equal(buildPreview('project', repo).data.imagen, null);
+  assert.equal(buildPreview('project', { ...repo, imagen: '/assets/demo.png' }).data.imagen, '/assets/demo.png');
+  assert.throws(() => buildPreview('project', { ...repo, repo: '' }), { field: 'repo' });
+  assert.throws(() => buildDraft('project', repo), { field: 'orden' });
 });

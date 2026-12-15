@@ -35,7 +35,6 @@ window.CUMULO_CONFIG = {
   var fNum = fmt({ day: "numeric" });
   var fMes = fmt({ month: "short" });
   var fReloj = fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-  var fH = fmt({ hour: "numeric", hour12: false });
   function mes(d) { return fMes.format(d).replace(".", "").toUpperCase(); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
@@ -53,15 +52,8 @@ window.CUMULO_CONFIG = {
     } else { (a.closest("li") || a).hidden = true; }
   });
 
-  /* ---------- 2. cielo de Cochabamba según la hora */
+  /* ---------- 2. nubes de fondo */
   var hero = q("#inicio");
-  function horaCbba() { var h = parseInt(fH.format(new Date()), 10); return isNaN(h) ? 21 : h % 24; }
-  function cielo() {
-    var h = horaCbba();
-    var s = (h >= 19 || h < 5) ? "noche" : h < 8 ? "amanecer" : h < 17 ? "dia" : "atardecer";
-    if (hero && hero.getAttribute("data-sky") !== s) hero.setAttribute("data-sky", s);
-  }
-  cielo();
 
   if (hero && !reduce && Element.prototype.getAnimations) {
     var nubesFondo = qa('.cielo .drift', hero);
@@ -222,17 +214,19 @@ window.CUMULO_CONFIG = {
       DESTACADO = null;
       cont.innerHTML = '<div class="vacio"><p>' + (estadoFeed === 'unavailable' ? 'La agenda no está disponible por ahora.' : 'Estamos preparando el próximo evento. Síguenos y te enteras primero.') + '</p>' +
         '<a class="btn btn-oscuro" href="#redes">Ver nuestras redes ' + ICON_ARROW + '</a></div>' + lineaFechas(past, ahora);
+      desactivarEnlaces(cont);
       return;
     }
     var d = prox.find(function (e) { return e.start.getTime() <= ahora; }) || prox[0];
     cont.innerHTML = destacadoLuma(d, d.start.getTime() <= ahora) + lineaFechas(past.concat(prox), ahora);
+    desactivarEnlaces(cont);
     q('.dl-marco iframe', cont)?.addEventListener('load', function () {
       q('.dl-carga-con-marco', this.parentElement)?.remove();
     }, { once: true });
     tic();
   }
   function lineaFechas(eventos, ahora) {
-    if (preview || !eventos.length) return "";
+    if (!eventos.length) return "";
     return '<div class="agenda-flujo"><h3>Fechas de Cúmulo</h3><ol role="list">' + eventos.slice().sort(function (a, b) { return a.start - b.start; }).map(function (e) {
       var finalizado = e.end.getTime() <= ahora, vivo = !finalizado && e.start.getTime() <= ahora;
       var titulo = '<span class="agenda-titulo">' + esc(e.title) + '</span>';
@@ -253,7 +247,7 @@ window.CUMULO_CONFIG = {
     });
   }
   setInterval(tic, 1000);
-  setInterval(cielo, 60000);
+  if (window.CUMULO_ACTUALIZAR_CIELO) setInterval(window.CUMULO_ACTUALIZAR_CIELO, 60000);
   tic();
 
   /* ---------- 5. equipo */
@@ -459,6 +453,16 @@ window.CUMULO_CONFIG = {
       });
     proyectosEstado.textContent = estadoFeed === 'unavailable' ? 'El catálogo no está disponible por ahora.' :
       proyectos.childElementCount ? "¿Quieres mostrar lo que construiste?" : "Todavía no hay proyectos publicados. Comparte tu repositorio público con el equipo de Cúmulo.";
+    desactivarEnlaces(proyectos);
+  }
+
+  function desactivarEnlaces(cont) {
+    if (!preview) return;
+    qa('a[href]', cont).forEach(function (link) {
+      link.removeAttribute('href');
+      link.setAttribute('role', 'link');
+      link.setAttribute('aria-disabled', 'true');
+    });
   }
 
   function mostrar(result) {
@@ -481,8 +485,7 @@ window.CUMULO_CONFIG = {
     window.addEventListener('message', function (event) {
       var input = event.data;
       if (event.source !== window.parent || event.origin !== location.origin || input?.type !== 'cumulo:editorial-preview' || !['event', 'project'].includes(input.kind)) return;
-      var now = new Date(input.now).getTime();
-      previewNow = Number.isFinite(now) ? now : null;
+      previewNow = Number.isFinite(input.now) ? input.now : null;
       document.documentElement.dataset.previewKind = input.kind;
       mostrar({ state: 'live', data: {
         events: input.data && input.kind === 'event' ? [input.data] : [], past: [],
