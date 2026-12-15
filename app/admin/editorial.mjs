@@ -118,37 +118,61 @@ function publicUrl(raw, field, image = false) {
   return url.href;
 }
 
-export function buildDraft(kind, values) {
-  const fields = kind === 'project' ? projectFields : eventFields;
-  const data = Object.fromEntries(fields.map(({ name, label, max, required }) => {
+function readFields(fields, values) {
+  return Object.fromEntries(fields.map(({ name, label, max, required }) => {
     const value = String(values[name] ?? '').trim();
     if (required && !value) fieldError(name, `Completa el campo «${label}».`);
     if (max && value.length > max) fieldError(name, `Usa hasta ${max} caracteres.`);
     return [name, value || null];
   }));
-  if (kind === 'project') {
-    const repo = data.repo && /^https:\/\/github\.com\/([\w-]+)\/([\w.-]{1,100})\/?$/i.exec(data.repo);
-    if (!repo || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(repo[1]) || ['.', '..'].includes(repo[2]) || /\.git$/i.test(repo[2])) {
-      fieldError('repo', 'Usa la dirección de la página principal del repositorio en github.com.');
-    }
-    if (!/^\d+$/.test(data.orden) || Number(data.orden) > 10000) fieldError('orden', 'Indica un número entero entre 0 y 10000.');
-    return { ...data, repo: `https://github.com/${repo[1]}/${repo[2]}`, orden: Number(data.orden), imagen: publicUrl(data.imagen, 'imagen', true) };
+}
+
+function githubRepo(value) {
+  const repo = value && /^https:\/\/github\.com\/([\w-]+)\/([\w.-]{1,100})\/?$/i.exec(value);
+  if (!repo || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(repo[1]) || ['.', '..'].includes(repo[2]) || /\.git$/i.test(repo[2])) {
+    fieldError('repo', 'Usa la dirección de la página principal del repositorio en github.com.');
   }
-  const { luma, ...event } = data;
-  const destination = parseLuma(luma ?? '', 'link');
+  return `https://github.com/${repo[1]}/${repo[2]}`;
+}
+
+function eventContent({ luma, ...event }, online) {
+  const destination = parseLuma(luma, 'link');
   event.start = fromBoliviaInput(event.start, 'start');
   event.end = fromBoliviaInput(event.end, 'end');
   if (event.end <= event.start) fieldError('end', 'El evento debe terminar después de que empiece.');
-  const online = values.online === true;
-  if (!online && !event.location) fieldError('location', 'Indica el lugar del evento presencial.');
+  return { ...event, online, ...destination, mode: destination.lumaId ? 'embed' : 'link' };
+}
+
+export function buildDraft(kind, values) {
+  const data = readFields(kind === 'project' ? projectFields : eventFields, values);
+  if (kind === 'project') {
+    const repo = githubRepo(data.repo);
+    if (!/^\d+$/.test(data.orden) || Number(data.orden) > 10000) fieldError('orden', 'Indica un número entero entre 0 y 10000.');
+    return { ...data, repo, orden: Number(data.orden), imagen: publicUrl(data.imagen, 'imagen', true) };
+  }
+  const event = eventContent(data, values.online === true);
+  if (!event.online && !event.location) fieldError('location', 'Indica el lugar del evento presencial.');
   return {
-    ...event, online,
-    description: values.description || `Detalles e inscripción: ${destination.url}`,
+    ...event,
+    description: values.description || `Detalles e inscripción: ${event.url}`,
     instructions: values.instructions ?? null,
     image: publicUrl(values.image, 'image', true),
     resourcesUrl: publicUrl(values.resourcesUrl, 'resourcesUrl'),
     showcaseUrl: publicUrl(values.showcaseUrl, 'showcaseUrl'),
-    ...destination, mode: destination.lumaId ? 'embed' : 'link',
+  };
+}
+
+export function buildPreview(kind, values, clock) {
+  if (kind === 'project') {
+    const data = readFields(projectFields.filter(field => !['orden', 'imagen'].includes(field.name)), values);
+    const imagen = values.imagen?.trim();
+    return { data: { ...data, repo: githubRepo(data.repo), imagen: /^\/assets\/[\w/-]+\.(?:avif|jpe?g|png|webp|svg)$/i.test(imagen) ? imagen : null }, now: null };
+  }
+  const data = eventContent(readFields(eventFields, values), values.online === true);
+  return {
+    data: { ...data, instructions: values.instructions ?? null },
+    now: { upcoming: Date.parse(data.start) - 3600000, active: Date.parse(data.start), past: Date.parse(data.end) + 1000 }[clock] ?? null,
+    warning: !data.online && !data.location ? 'Falta el lugar del evento presencial.' : '',
   };
 }
 

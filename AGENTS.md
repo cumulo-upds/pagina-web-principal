@@ -4,8 +4,8 @@
 - La portada HTML debe seguir funcionando sin backend ni compilación en modo limitado. El build completo de Gen 3 usa Next.js y entrega `/admin` aparte. Reutiliza el renderizador y estilos de la portada para las vistas previas.
 - Edita eventos y fichas en `/admin`, no en JSON ni en HTML. `events.json` y `assets/proyectos.json` son datos heredados, no una fuente activa. Confirma la hora de Bolivia y el enlace de Luma antes de publicar.
 - Añade a la web solo contenido que pueda ser público. Un botón bloqueado por fecha no protege una descarga.
-- Prueba los cambios visuales en móvil y escritorio, con teclado y, si hay animaciones, con movimiento reducido. La [guía de colaboración](README.md) explica cómo levantar la web y preparar un PR.
-- Propón los cambios en un PR a `main`. No hagas push directo a esa rama ni despliegues sin aprobación.
+- Prueba los cambios visuales en móvil y escritorio, con teclado y, si hay animaciones, con movimiento reducido. Para el panel usa cuentas y datos ficticios; no uses producción para pruebas. Sigue la [guía de colaboración](README.md#de-una-idea-a-un-pr).
+- Crea ramas de trabajo desde `develop` y abre los PR hacia `develop`. Solo el PR de promoción `develop` → `main` lleva código a producción. No hagas push directo a `develop` o `main`, ni abras PR, subas ramas o cambies Amplify sin aprobación explícita.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
